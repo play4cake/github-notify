@@ -1,0 +1,78 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Tests with a fake GitHub and Telegram
+        run: python3 -W error::ResourceWarning -m unittest
+
+      - name: Dashboards are built from the current script
+        run: python3 tools/make-dashboards.py --check
+
+      - name: ShellCheck
+        run: shellcheck tools/*.sh tests/*.sh
+
+      - name: Quadlet files
+        run: |
+          mkdir /tmp/units
+          cp deploy/quadlet/*.container /tmp/units/
+          sudo QUADLET_UNIT_DIRS=/tmp/units /usr/libexec/podman/quadlet -dryrun > /tmp/units/out
+          test "$(grep -c '^ExecStart=.*podman run' /tmp/units/out)" = 2
+
+  container:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Both containers, with a fake GitHub and Telegram
+        run: bash tests/container.sh
+
+  demo:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Start the demo
+        run: docker compose -f demo/compose.yaml up -d --quiet-pull
+
+      - name: Grafana shows the dashboards, every query has data, the alert rules are valid
+        run: |
+          d="docker compose -f demo/compose.yaml"
+          for i in $(seq 60); do
+            curl -fs http://127.0.0.1:3000/api/health >/dev/null && break
+            sleep 2
+          done
+          for lang in en ru; do
+            curl -fs "http://127.0.0.1:3000/api/dashboards/uid/github-notify-$lang" | jq -e '.dashboard.panels | length > 30'
+          done
+          $d exec -T prometheus promtool check rules /etc/prometheus/alerts.yml
+          sleep 45
+          bad=0
+          while read -r q; do
+            out="$($d exec -T prometheus promtool query instant http://localhost:9090 "$q" < /dev/null)" || out=
+            [ -n "$out" ] || { echo "no data: $q"; bad=1; }
+          done < <(jq -r '.panels[].targets[]?.expr' dashboards/github-en.json | sed 's/\$repo/.*/g; s/\$__interval/1h/g' | sort -u)
+          exit $bad
+
+      - name: Logs
+        if: failure()
+        run: docker compose -f demo/compose.yaml logs --tail 50

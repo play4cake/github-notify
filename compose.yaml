@@ -1,0 +1,47 @@
+#   cp .env.example .env && chmod 600 .env && nano .env
+#   docker compose up -d --build                        messages to Telegram
+#   docker compose --profile metrics up -d --build      and metrics for Prometheus
+
+x-common: &common
+  build: .
+  image: github-notify
+  restart: unless-stopped
+  # no rights at all, it only asks GitHub and writes to Telegram
+  read_only: true
+  cap_drop: [ALL]
+  security_opt: ["no-new-privileges:true"]
+  mem_limit: 128m
+  pids_limit: 64
+  logging:
+    driver: json-file
+    options: { max-size: "2m", max-file: "3" }
+
+services:
+  github-notify:
+    <<: *common
+    container_name: github-notify
+    env_file: .env
+    volumes:
+      - data:/data
+    ports:
+      # status and metrics, only on this host
+      - "127.0.0.1:9886:8080"
+
+  github-exporter:
+    <<: *common
+    container_name: github-exporter
+    profiles: [metrics]
+    command: ["exporter"]
+    # it never sees the token of the bot
+    environment:
+      GITHUB_USER: ${GITHUB_USER:?set it in .env}
+      GITHUB_TOKEN: ${GITHUB_TOKEN:-}
+      GITHUB_API_URL: ${GITHUB_API_URL:-}
+      GITHUB_REPOS: ${GITHUB_REPOS:-}
+      EXCLUDE_REPOS: ${EXCLUDE_REPOS:-}
+      LOG_LEVEL: ${LOG_LEVEL:-}
+    ports:
+      - "127.0.0.1:9887:8080"
+
+volumes:
+  data:

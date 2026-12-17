@@ -1,0 +1,9 @@
+# Add these jobs to scrape_configs in prometheus.yml. Keep the job names, the dashboard needs them.
+- job_name: github-exporter
+  scrape_interval: 60s
+  static_configs:
+    - targets: ["127.0.0.1:9887"]
+- job_name: github-notify
+  scrape_interval: 60s
+  static_configs:
+    - targets: ["127.0.0.1:9886"]

@@ -1,0 +1,35 @@
+# Metrics for Prometheus, optional. The image and the settings are the same as in github-notify.container:
+#   install -m 644 deploy/quadlet/github-exporter.container /etc/containers/systemd/
+#   systemctl daemon-reload && systemctl start github-exporter
+[Unit]
+Description=github-exporter: metrics of GitHub repositories for Prometheus
+Wants=network-online.target
+After=network-online.target
+
+[Container]
+ContainerName=github-exporter
+Image=localhost/github-notify:latest
+Pull=never
+Exec=exporter
+EnvironmentFile=/etc/github-notify.env
+# it does not need the bot
+Environment=TG_BOT_TOKEN=
+Environment=TG_CHAT_ID=
+PublishPort=127.0.0.1:9887:8080
+DropCapability=ALL
+NoNewPrivileges=true
+ReadOnly=true
+PodmanArgs=--memory=128m --pids-limit=64
+HealthCmd=python -m github_notify healthcheck
+HealthInterval=30s
+HealthTimeout=10s
+HealthRetries=3
+HealthStartPeriod=60s
+LogDriver=journald
+StopTimeout=20
+
+[Service]
+Restart=always
+
+[Install]
+WantedBy=multi-user.target

@@ -1,0 +1,20 @@
+# real settings with your tokens: never publish them
+*.env
+.env*
+!.env.example
+compose.override.yaml
+# data of the service
+data/
+logs/
+*.db
+*.db-*
+*.sqlite
+*.log
+__pycache__/
+*.pyc
+# editor leftovers
+*.bak
+*.old
+*.save
+*~
+*.sw?

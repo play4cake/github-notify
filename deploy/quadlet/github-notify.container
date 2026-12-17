@@ -1,0 +1,35 @@
+# github-notify for Podman (Quadlet, rootful). Install:
+#   podman build -t localhost/github-notify .
+#   install -m 600 .env.example /etc/github-notify.env && nano /etc/github-notify.env
+#   install -m 644 deploy/quadlet/github-notify.container /etc/containers/systemd/
+#   systemctl daemon-reload && systemctl start github-notify
+[Unit]
+Description=github-notify: Telegram messages about GitHub repositories
+Wants=network-online.target
+After=network-online.target
+
+[Container]
+ContainerName=github-notify
+Image=localhost/github-notify:latest
+Pull=never
+EnvironmentFile=/etc/github-notify.env
+Volume=github-notify-data:/data
+# status and metrics, only on this host
+PublishPort=127.0.0.1:9886:8080
+DropCapability=ALL
+NoNewPrivileges=true
+ReadOnly=true
+PodmanArgs=--memory=128m --pids-limit=64
+HealthCmd=python -m github_notify healthcheck
+HealthInterval=30s
+HealthTimeout=10s
+HealthRetries=3
+HealthStartPeriod=60s
+LogDriver=journald
+StopTimeout=20
+
+[Service]
+Restart=always
+
+[Install]
+WantedBy=multi-user.target

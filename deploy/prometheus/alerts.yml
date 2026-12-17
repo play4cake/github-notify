@@ -1,0 +1,28 @@
+# Alert rules, optional. Put the file next to prometheus.yml and add it to rule_files.
+groups:
+  - name: github-notify
+    rules:
+      - alert: GithubNotifyDown
+        expr: up{job="github-notify"} == 0 or github_notify_up == 0
+        for: 10m
+        labels: { severity: warning }
+        annotations:
+          summary: "github-notify does not work, there will be no messages about GitHub"
+      - alert: GithubNotifyQueueIsStuck
+        expr: github_notify_outbox > 0
+        for: 30m
+        labels: { severity: warning }
+        annotations:
+          summary: "github-notify can't send {{ $value }} messages to Telegram"
+      - alert: GithubExporterDown
+        expr: up{job="github-exporter"} == 0 or github_exporter_up == 0
+        for: 15m
+        labels: { severity: warning }
+        annotations:
+          summary: "github-exporter does not work, the GitHub dashboard is old"
+      - alert: GithubSecurityAlert
+        expr: sum by (repo) (github_security_alerts_open) > 0
+        for: 1h
+        labels: { severity: warning }
+        annotations:
+          summary: "{{ $labels.repo }} has {{ $value }} open security alerts"
