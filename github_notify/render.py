@@ -188,6 +188,22 @@ def render_event(ev: dict) -> Msg | None:
     return msg(card("ℹ️", t("event", name=kind), repo, "", author), home)
 
 
+def ago(sec: float) -> str:
+    """How long ago, for people: 40 minutes, 25 hours, 3 days."""
+    m = max(0, int(sec // 60))
+    if m < 90:
+        return plural(m, "minute")
+    return plural(m // 60, "hour") if m < 48 * 60 else plural(m // 1440, "day")
+
+
+def mark_late(msg: Msg, age: float) -> Msg:
+    """GitHub sometimes puts an event into the API hours late (once a whole day). Without a mark such a message
+    looks like news. The line goes right under the title and the repository."""
+    top, sep, rest = msg.text.partition("\n\n")
+    msg.text = f"{top}\n🕓 <i>{esc(t('late', ago=ago(age)))}</i>{sep}{rest}"
+    return msg
+
+
 def push(p: dict, repo: str, author: str) -> Msg | None:
     """GitHub sends only the two ends of a push. The service asks for the commits; without them the card is shorter."""
     home, head, before, name = f"{GH}/{repo}", p.get("head") or "", p.get("before") or "", branch(p.get("ref"))

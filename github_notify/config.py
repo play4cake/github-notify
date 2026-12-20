@@ -51,6 +51,7 @@ class Config:
     watch_notifications: str = "auto"    # auto | on | off
     notify_ci_success: bool = False
     max_per_pass: int = 15
+    late_after: int = 1800               # older event (s) -> "late" line in the message; 0 = off
     startup_message: bool = True
 
     data_dir: str = "/data"
@@ -115,6 +116,7 @@ class Config:
             watch_notifications=g("WATCH_NOTIFICATIONS", "auto").lower(),
             notify_ci_success=_bool(g("NOTIFY_CI_SUCCESS"), False),
             max_per_pass=num("MAX_PER_PASS", 15, 2),
+            late_after=num("LATE_AFTER", 1800, 0),
             startup_message=_bool(g("STARTUP_MESSAGE"), True),
             data_dir=g("DATA_DIR", "/data"),
             log_max_mb=num("LOG_MAX_MB", 5, 1),

@@ -107,11 +107,16 @@ TEXTS = {
     "test_text": ("The bot and the chat work.", "Бот и чат работают."),
     "digest": ("{events} more", "Ещё {events}"),
     "digest_text": ("One message and not a flood.", "Сжато в одно сообщение, чтобы не засыпать чат."),
+    "late": ("Late: this happened {ago} ago, GitHub showed it only now",
+             "Запоздало: событие было {ago} назад, GitHub показал его только сейчас"),
 }
 
 PLURALS = {
     "commit": (("commit", "commits"), ("коммит", "коммита", "коммитов")),
     "event": (("event", "events"), ("событие", "события", "событий")),
+    "minute": (("minute", "minutes"), ("минуту", "минуты", "минут")),
+    "hour": (("hour", "hours"), ("час", "часа", "часов")),
+    "day": (("day", "days"), ("день", "дня", "дней")),
 }
 
 _lang = 0
