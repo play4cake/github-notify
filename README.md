@@ -61,6 +61,7 @@ It asks the GitHub API once a minute, so it needs no webhooks and no open ports.
 | 🔴 🔑 | Dependabot alert, a secret found in the repository |
 | 👤 👋 | new follower, somebody unfollowed you |
 | 🆕 🌍 👥 | new repository, it became public, access changed |
+| 🕓 | a line under the title: GitHub showed this event late, with how long ago it happened |
 
 Your own actions come without sound, `github-actions[bot]` is ignored. Both can be changed. If a lot happens at once, you get 15 messages at most, the last one is a summary.
 
@@ -168,6 +169,7 @@ They are in `.env`, with Podman in `/etc/github-notify.env`. After a change: `do
 | `WATCH_CI`, `WATCH_ALERTS`, `WATCH_FOLLOWERS` | `1` | `0` turns the part off |
 | `NOTIFY_CI_SUCCESS` | `0` | `1` = also write when CI passes |
 | `MAX_PER_PASS` | `15` | more messages than this become one summary |
+| `LATE_AFTER` | `1800` | an event older than this many seconds gets the 🕓 late line, `0` = off |
 | `STARTUP_MESSAGE` | `1` | `0` = quiet start |
 | `LOG_LEVEL` | `INFO` | `DEBUG` shows every event |
 
@@ -250,6 +252,7 @@ Found a bug? Open an [issue](https://github.com/play4cake/github-notify/issues),
 | 🔴 🔑 | алерт Dependabot, в репозитории найден секрет |
 | 👤 👋 | новый подписчик, кто-то отписался |
 | 🆕 🌍 👥 | новый репозиторий, он стал публичным, изменён доступ |
+| 🕓 | строка под заголовком: GitHub показал событие с опозданием, и сколько времени прошло |
 
 Ваши собственные действия приходят без звука, `github-actions[bot]` пропускается. И то и другое можно поменять. Если событий сразу много, придёт не больше 15 сообщений, последнее будет сводкой.
 
@@ -357,6 +360,7 @@ systemctl daemon-reload && systemctl start github-notify
 | `WATCH_CI`, `WATCH_ALERTS`, `WATCH_FOLLOWERS` | `1` | `0` отключает эту часть |
 | `NOTIFY_CI_SUCCESS` | `0` | `1` = писать и об успешном CI |
 | `MAX_PER_PASS` | `15` | если сообщений больше, лишние станут одной сводкой |
+| `LATE_AFTER` | `1800` | событию больше стольких секунд — строка 🕓 «Запоздало», `0` = выключить |
 | `STARTUP_MESSAGE` | `1` | `0` = не писать о запуске |
 | `LOG_LEVEL` | `INFO` | `DEBUG` показывает каждое событие |
 

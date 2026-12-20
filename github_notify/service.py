@@ -1,6 +1,7 @@
 """The loop: ask GitHub -> cards -> queue -> Telegram. The state is in SQLite."""
 from __future__ import annotations
 
+import calendar
 import re
 import threading
 import time
@@ -168,10 +169,23 @@ class Service(Quiet):
             return
         if self.own(actor) and self.cfg.own_activity == "quiet":
             msg.silent = True
+        age = self.age(e)
+        if self.cfg.late_after and age is not None and age >= self.cfg.late_after:
+            render.mark_late(msg, age)
+            self.counters["events_late"] += 1
+            log.info("%s %s: GitHub showed the event %s late", e.get("type"), (e.get("repo") or {}).get("name", "?"), render.ago(age))
         self.counters["events_" + e.get("type", "?")] += 1
         self.counters["events_new"] += 1
         log.debug("event %s %s from %s", e.get("type"), e.get("id"), actor)
         self.emit(msg, [key])
+
+    @staticmethod
+    def age(e: dict) -> float | None:
+        """Seconds since the event (created_at). No date or a strange one -> None, and no mark."""
+        try:
+            return time.time() - calendar.timegm(time.strptime(str(e.get("created_at")), "%Y-%m-%dT%H:%M:%SZ"))
+        except (ValueError, OverflowError):
+            return None
 
     def enrich(self, e: dict) -> None:
         """GitHub cuts the events: a PR without its title, a push without its commits. One more request gets them."""

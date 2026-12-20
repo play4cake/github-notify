@@ -87,6 +87,18 @@ class Render(unittest.TestCase):
         m = render.render_event(ev("PushEvent", {"ref": "refs/heads/main", "head": "b" * 40, "commits": [], "size": 0, "forced": True}))
         self.assertIn("Force push", m.text)
 
+    def test_late_mark_goes_under_the_title(self):
+        m = render.mark_late(render.render_event(ev("CreateEvent", {"ref_type": "branch", "ref": "fix"})), 25 * 3600 + 120)
+        head, body = m.text.split("\n\n", 1)
+        self.assertIn("🕓", head.splitlines()[-1])
+        self.assertIn("25 hours ago", head)
+        self.assertIn("alice", body)
+        texts.set_lang("ru")
+        try:
+            self.assertEqual([render.ago(s) for s in (21 * 60, 3 * 3600, 2 * 86400)], ["21 минуту", "3 часа", "2 дня"])
+        finally:
+            texts.set_lang("en")
+
     def test_branch_name_is_not_damaged(self):
         self.assertEqual(render.branch("refs/heads/fix/refs/heads/x"), "fix/refs/heads/x")
 

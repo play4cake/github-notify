@@ -1,3 +1,4 @@
+import time
 import unittest
 from unittest import mock
 
@@ -113,6 +114,29 @@ class Events(Base):
         self.gh.routes["/users/octocat/followers"] = (200, [{"login": "bob"}], {})
         self.svc.next_at.clear()
         self.assertIn("Unfollowed you", self.run_pass()[-1])
+
+
+class Late(Base):
+    """GitHub once put events into the API about 25 hours late; they looked like news."""
+    def at(self, i, sec_ago):
+        e = ev(i, "CreateEvent", "octocat", {"ref_type": "branch", "ref": f"b{i}"})
+        e["created_at"] = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime(time.time() - sec_ago))
+        return e
+
+    def test_old_event_is_marked_fresh_is_not(self):
+        self.run_pass()
+        self.set_events([ev(1), ev(2), self.at(3, 25 * 3600), self.at(4, 60)])
+        t = {("b3" in x): x for x in self.run_pass()}
+        self.assertIn("Late: this happened 25 hours ago", t[True])
+        self.assertNotIn("Late:", t[False])
+        self.assertEqual(self.svc.counters["events_late"], 1)
+
+    def test_no_date_or_switched_off_means_no_mark(self):
+        self.make(late_after=0)
+        self.run_pass()
+        self.set_events([ev(1), ev(2), self.at(3, 25 * 3600), ev(5, "ForkEvent", "bob", {"forkee": {"full_name": "bob/d"}})])
+        self.assertFalse(any("Late:" in x for x in self.run_pass()))
+        self.assertIsNone(Service.age({"created_at": "yesterday"}))
 
 
 class Enrich(Base):
