@@ -26,6 +26,9 @@
 | [🔑 2. Make a token](#en-token) | [🔑 2. Сделать токен](#ru-token) |
 | [🐳 3. Start with Docker](#en-docker) | [🐳 3. Запустить с Docker](#ru-docker) |
 | [🦭 Or with Podman](#en-podman) | [🦭 Или с Podman](#ru-podman) |
+| [🦭 Or with Podman compose](#en-podman-compose) | [🦭 Или с Podman compose](#ru-podman-compose) |
+| [🐳 Or with Docker, without compose](#en-docker-run) | [🐳 Или с Docker без compose](#ru-docker-run) |
+| [🦭 Or with Podman, without Quadlet](#en-podman-run) | [🦭 Или с Podman без Quadlet](#ru-podman-run) |
 | [📊 Dashboard for Grafana](#en-dashboard) | [📊 Дашборд для Grafana](#ru-dashboard) |
 | [⚙️ Settings](#en-settings) | [⚙️ Настройки](#ru-settings) |
 | [🛠️ Commands](#en-commands) | [🛠️ Команды](#ru-commands) |
@@ -134,6 +137,67 @@ nano /etc/github-notify.env
 install -m 644 deploy/quadlet/github-notify.container /etc/containers/systemd/
 systemctl daemon-reload && systemctl start github-notify
 ```
+
+<a id="en-podman-compose"></a>
+## 🦭 Or with Podman compose
+
+The same `compose.yaml`. `podman compose` runs docker-compose or podman-compose, whichever is installed. With docker-compose, start the Podman socket first. The image is built by `podman build`, so the build does not depend on the provider; `--format docker` keeps the health check of the image (the OCI format has none):
+
+```sh
+systemctl enable --now podman.socket      # rootful; rootless: systemctl --user enable --now podman.socket
+cp .env.example .env && chmod 600 .env
+nano .env
+podman build --format docker -t github-notify .
+podman compose up -d
+podman compose --profile metrics up -d      # and the exporter
+```
+
+<a id="en-docker-run"></a>
+## 🐳 Or with Docker, without compose
+
+```sh
+docker build -t github-notify .
+docker volume create github-notify-data
+docker run -d --name github-notify --restart unless-stopped --env-file .env \
+  -v github-notify-data:/data -p 127.0.0.1:9886:8080 \
+  --read-only --cap-drop ALL --security-opt no-new-privileges --memory 128m --pids-limit 64 \
+  --log-opt max-size=2m --log-opt max-file=3 \
+  github-notify
+docker run --rm --env-file .env github-notify dry-run      # the cards, nothing is sent
+```
+
+Metrics for Prometheus, optional. The same image, it never sees the token of the bot:
+
+```sh
+docker run -d --name github-exporter --restart unless-stopped --env-file .env -e TG_BOT_TOKEN= -e TG_CHAT_ID= \
+  -p 127.0.0.1:9887:8080 \
+  --read-only --cap-drop ALL --security-opt no-new-privileges --memory 128m --pids-limit 64 \
+  --log-opt max-size=2m --log-opt max-file=3 \
+  github-notify exporter
+```
+
+The health check comes from the image: `docker ps` shows `healthy` in a minute.
+
+<a id="en-podman-run"></a>
+## 🦭 Or with Podman, without Quadlet
+
+```sh
+podman build -t localhost/github-notify .
+podman run -d --name github-notify --restart unless-stopped --env-file .env \
+  -v github-notify-data:/data -p 127.0.0.1:9886:8080 \
+  --read-only --cap-drop ALL --security-opt no-new-privileges --memory 128m --pids-limit 64 \
+  --health-cmd "python -m github_notify healthcheck" --health-interval 30s --health-timeout 10s \
+  --health-retries 3 --health-start-period 60s \
+  localhost/github-notify
+podman run -d --name github-exporter --restart unless-stopped --env-file .env -e TG_BOT_TOKEN= -e TG_CHAT_ID= \
+  -p 127.0.0.1:9887:8080 \
+  --read-only --cap-drop ALL --security-opt no-new-privileges --memory 128m --pids-limit 64 \
+  --health-cmd "python -m github_notify healthcheck" --health-interval 30s --health-timeout 10s \
+  --health-retries 3 --health-start-period 60s \
+  localhost/github-notify exporter
+```
+
+Podman builds images in the OCI format, which has no health check, so it is given here. `--restart` does not survive a reboot of the host by itself: use Quadlet above for that, or enable `podman-restart.service`.
 
 <a id="en-dashboard"></a>
 ## 📊 Dashboard for Grafana
@@ -325,6 +389,67 @@ nano /etc/github-notify.env
 install -m 644 deploy/quadlet/github-notify.container /etc/containers/systemd/
 systemctl daemon-reload && systemctl start github-notify
 ```
+
+<a id="ru-podman-compose"></a>
+## 🦭 Или с Podman compose
+
+Тот же `compose.yaml`. `podman compose` запускает docker-compose или podman-compose — какой установлен. Для docker-compose сначала включите сокет Podman. Образ собирает `podman build`, поэтому сборка не зависит от провайдера; `--format docker` сохраняет проверку здоровья из образа (в формате OCI её нет):
+
+```sh
+systemctl enable --now podman.socket      # rootful; rootless: systemctl --user enable --now podman.socket
+cp .env.example .env && chmod 600 .env
+nano .env
+podman build --format docker -t github-notify .
+podman compose up -d
+podman compose --profile metrics up -d      # и экспортер
+```
+
+<a id="ru-docker-run"></a>
+## 🐳 Или с Docker без compose
+
+```sh
+docker build -t github-notify .
+docker volume create github-notify-data
+docker run -d --name github-notify --restart unless-stopped --env-file .env \
+  -v github-notify-data:/data -p 127.0.0.1:9886:8080 \
+  --read-only --cap-drop ALL --security-opt no-new-privileges --memory 128m --pids-limit 64 \
+  --log-opt max-size=2m --log-opt max-file=3 \
+  github-notify
+docker run --rm --env-file .env github-notify dry-run      # карточки, ничего не отправляется
+```
+
+Метрики для Prometheus, по желанию. Тот же образ, токен бота он не видит:
+
+```sh
+docker run -d --name github-exporter --restart unless-stopped --env-file .env -e TG_BOT_TOKEN= -e TG_CHAT_ID= \
+  -p 127.0.0.1:9887:8080 \
+  --read-only --cap-drop ALL --security-opt no-new-privileges --memory 128m --pids-limit 64 \
+  --log-opt max-size=2m --log-opt max-file=3 \
+  github-notify exporter
+```
+
+Проверка здоровья встроена в образ: через минуту `docker ps` покажет `healthy`.
+
+<a id="ru-podman-run"></a>
+## 🦭 Или с Podman без Quadlet
+
+```sh
+podman build -t localhost/github-notify .
+podman run -d --name github-notify --restart unless-stopped --env-file .env \
+  -v github-notify-data:/data -p 127.0.0.1:9886:8080 \
+  --read-only --cap-drop ALL --security-opt no-new-privileges --memory 128m --pids-limit 64 \
+  --health-cmd "python -m github_notify healthcheck" --health-interval 30s --health-timeout 10s \
+  --health-retries 3 --health-start-period 60s \
+  localhost/github-notify
+podman run -d --name github-exporter --restart unless-stopped --env-file .env -e TG_BOT_TOKEN= -e TG_CHAT_ID= \
+  -p 127.0.0.1:9887:8080 \
+  --read-only --cap-drop ALL --security-opt no-new-privileges --memory 128m --pids-limit 64 \
+  --health-cmd "python -m github_notify healthcheck" --health-interval 30s --health-timeout 10s \
+  --health-retries 3 --health-start-period 60s \
+  localhost/github-notify exporter
+```
+
+Podman собирает образы в формате OCI, где нет проверки здоровья, поэтому она задана здесь. Сам по себе `--restart` перезагрузку хоста не переживает: для этого есть Quadlet выше или служба `podman-restart.service`.
 
 <a id="ru-dashboard"></a>
 ## 📊 Дашборд для Grafana
