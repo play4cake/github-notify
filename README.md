@@ -152,7 +152,7 @@ In a minute the bot writes "github-notify started". Want to see the cards first?
 docker compose run --rm github-notify dry-run
 ```
 
-**Ready image.** Each release is also published to the GitHub Container Registry: `ghcr.io/play4cake/github-notify:<version>` (and `:latest`). No login is needed. To skip the build, pull it (`docker pull ghcr.io/play4cake/github-notify:1.4.0` or `podman pull …`) and use that name instead of the locally built `github-notify` image, in `compose.yaml` (`image:`, without `--build`) or in the commands below.
+**Ready image.** Each release is also published to the GitHub Container Registry: `ghcr.io/play4cake/github-notify:<version>` (and `:latest`). No login is needed. To skip the build, pull it (`docker pull ghcr.io/play4cake/github-notify:1.4.1` or `podman pull …`) and use that name instead of the locally built `github-notify` image, in `compose.yaml` (`image:`, without `--build`) or in the commands below.
 
 <a id="en-podman"></a>
 ## 🦭 Or with Podman
@@ -440,7 +440,7 @@ docker compose up -d --build
 docker compose run --rm github-notify dry-run
 ```
 
-**Готовый образ.** Каждый релиз публикуется и в GitHub Container Registry: `ghcr.io/play4cake/github-notify:<версия>` (и `:latest`). Входить в реестр не нужно. Чтобы не собирать образ, скачайте его (`docker pull ghcr.io/play4cake/github-notify:1.4.0` или `podman pull …`) и подставьте это имя вместо собранного локально `github-notify` — в `compose.yaml` (`image:`, без `--build`) или в командах ниже.
+**Готовый образ.** Каждый релиз публикуется и в GitHub Container Registry: `ghcr.io/play4cake/github-notify:<версия>` (и `:latest`). Входить в реестр не нужно. Чтобы не собирать образ, скачайте его (`docker pull ghcr.io/play4cake/github-notify:1.4.1` или `podman pull …`) и подставьте это имя вместо собранного локально `github-notify` — в `compose.yaml` (`image:`, без `--build`) или в командах ниже.
 
 <a id="ru-podman"></a>
 ## 🦭 Или с Podman

@@ -16,6 +16,7 @@ import time
 import urllib.error
 import urllib.request
 
+from .stopping import network
 from .texts import plural, t
 
 LIMIT = 4096
@@ -48,7 +49,7 @@ class Telegram:
         req = urllib.request.Request(self.gateway_url + "/v1/send", json.dumps(body, ensure_ascii=False).encode(),
                                      {"Content-Type": "application/json", "Authorization": "Bearer " + self.gateway_token}, method="POST")
         try:
-            with urllib.request.urlopen(req, timeout=self.timeout) as f:
+            with network(), urllib.request.urlopen(req, timeout=self.timeout) as f:   # a stop signal drops the wait
                 f.read()
                 return f.status
         except urllib.error.HTTPError as e:
@@ -62,11 +63,12 @@ class Telegram:
         try:
             req = urllib.request.Request(f"{self.base}/bot{self.token}/sendMessage", data=json.dumps(payload).encode(),
                                          headers={"Content-Type": "application/json"})
-            with urllib.request.urlopen(req, timeout=self.timeout) as f:
+            with network(), urllib.request.urlopen(req, timeout=self.timeout) as f:
                 f.read()
         except urllib.error.HTTPError as e:
             try:
-                body = json.loads(e.read() or b"{}")
+                with network():
+                    body = json.loads(e.read() or b"{}")
             except (ValueError, OSError, http.client.HTTPException):
                 body = {}
             finally:

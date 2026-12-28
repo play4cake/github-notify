@@ -52,9 +52,12 @@ done
 ! docker exec github-exporter env | grep -E '^TG_' || { echo "FAIL: the exporter has the token of the bot"; exit 1; }
 ! docker compose --profile metrics logs | grep -E 'not-a-(token|bot)' || { echo "FAIL: a token in the logs"; exit 1; }
 
-# a restart sends nothing twice, a stop is quick
-start=$(date +%s); docker compose stop github-notify; took=$(($(date +%s) - start))
-[ "$took" -lt 15 ] || { echo "FAIL: the stop took $took s"; exit 1; }
+# a restart sends nothing twice; a stop is quick (no SIGKILL after the 10 s timeout) and clean (exit code 0)
+for c in github-notify github-exporter; do
+  start=$(date +%s); docker compose --profile metrics stop "$c"; took=$(($(date +%s) - start))
+  [ "$took" -lt 5 ] || { echo "FAIL: the stop of $c took $took s"; exit 1; }
+  [ "$(docker inspect -f '{{.State.ExitCode}}' "$c")" = 0 ] || { echo "FAIL: $c stopped with code $(docker inspect -f '{{.State.ExitCode}}' "$c")"; exit 1; }
+done
 docker compose start github-notify; sleep 15
 [ "$(curl -fs http://127.0.0.1:8003 | jq '[.[] | select(contains("New star"))] | length')" = 1 ] || { echo "FAIL: a message came twice"; exit 1; }
 echo OK

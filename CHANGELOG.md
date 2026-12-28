@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.4.1
+
+- **A quick stop.** `docker stop` (SIGTERM) or Ctrl+C now ends `run` and `exporter` in about a second with exit code 0, even while a request to GitHub, Telegram or the gateway is waiting for an answer. Before, the stop flag was seen only between repositories, so a stop during a request could outlast the stop timeout and end with SIGKILL. A dropped request breaks nothing: the state is written only after an answer, and a message that was not sent stays in the queue.
+- **`weekly-preview` without a traceback.** When the GitHub search does not answer (it has its own limit of 30 requests a minute), only the line "PRs merged" is left out of the summary. When GitHub does not give the list of repositories, the command prints one line with the reason and exits with code 1. The scheduled weekly summary gets the same fix: a failed search no longer delays the whole summary. `dry-run` and `once` with no limit left print one line and exit with 1; Ctrl+C in these commands exits with 130.
+
 ## 1.4.0
 
 Everything since 1.0.1.

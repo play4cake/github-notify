@@ -11,14 +11,13 @@
 from __future__ import annotations
 
 import re
-import signal
 import sys
 import urllib.request
 
-from . import __version__, exporter, render, server, texts
+from . import __version__, exporter, render, server, stopping, texts
 from .config import Config
-from .ghapi import GitHub
-from .logsetup import setup
+from .ghapi import GHError, GitHub
+from .logsetup import log, setup
 from .service import Service
 from .state import State
 from .telegram import Telegram, TgError
@@ -30,11 +29,6 @@ def healthcheck(cfg: Config) -> int:
             return 0 if f.status == 200 else 1
     except Exception:
         return 1
-
-
-def stop_on_signal(event) -> None:
-    for sig in (signal.SIGTERM, signal.SIGINT):
-        signal.signal(sig, lambda *_: event.set())
 
 
 def plain(msg: render.Msg) -> str:
@@ -69,11 +63,14 @@ def main(argv: list[str]) -> int:
     if cmd == "exporter":
         exp = exporter.Exporter(cfg, gh)
         srv = exporter.serve(exp, cfg.status_bind, cfg.status_port)
-        stop_on_signal(exp.stop)
+        stopping.install(exp.stop)
         try:
             exp.run()
+        except stopping.Stopping as e:
+            log.info("stopped (%s while waiting for GitHub)", e)
         finally:
             srv.shutdown()
+            srv.server_close()
         return 0
 
     tg = None if dry else Telegram(cfg.tg_api, cfg.tg_token, cfg.tg_chat, cfg.tg_thread, gateway_url=cfg.tv_url,
@@ -92,7 +89,7 @@ def main(argv: list[str]) -> int:
     svc = Service(cfg, gh, st, tg, dry_run=dry)
     try:
         if cmd == "weekly-preview":
-            days = int(argv[1]) if len(argv) > 1 and argv[1].isdigit() else 7
+            days = max(1, int(argv[1])) if len(argv) > 1 and argv[1].isdigit() else 7
             print(plain(svc.weekly_preview(days)))
             print(f"requests to GitHub: {gh.requests}; left in this hour: {gh.remaining}")
         elif dry:
@@ -104,15 +101,32 @@ def main(argv: list[str]) -> int:
             svc.pass_once()
         else:
             srv = server.start(svc, cfg.status_bind, cfg.status_port)
-            stop_on_signal(svc.stop)
+            stopping.install(svc.stop)
             try:
                 svc.run()
+            except stopping.Stopping as e:
+                log.info("stopped (%s while waiting for the network; what was not sent stays in the queue)", e)
             finally:
                 srv.shutdown()
+                srv.server_close()
+    except GHError as e:
+        # without the list of repositories (or with no limit left) there is nothing to show: one line, not a traceback
+        print(f"{cmd} failed: {e}", file=sys.stderr)
+        print(f"requests to GitHub: {gh.requests}; left in this hour: {gh.remaining}", file=sys.stderr)
+        return 1
     finally:
         st.close()
     return 0
 
 
+def cli(argv: list[str]) -> int:
+    """Ctrl+C in a one-shot command (dry-run, weekly-preview, once): exit code 130 without a traceback."""
+    try:
+        return main(argv)
+    except KeyboardInterrupt:
+        print("interrupted", file=sys.stderr)
+        return 130
+
+
 if __name__ == "__main__":
-    sys.exit(main(sys.argv[1:]))
+    sys.exit(cli(sys.argv[1:]))

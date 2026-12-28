@@ -10,6 +10,7 @@ import urllib.request
 from dataclasses import dataclass, field
 
 from . import __version__
+from .stopping import network
 
 
 MAX_BYTES = 8 << 20       # other people write a part of the answers, and the container has little memory
@@ -78,11 +79,12 @@ class GitHub:
             h["If-Modified-Since"] = modified
         self.requests += 1
         try:
-            with self.opener.open(urllib.request.Request(url, data=body, headers=h, method=method), timeout=self.timeout) as f:
+            with network(), self.opener.open(urllib.request.Request(url, data=body, headers=h, method=method), timeout=self.timeout) as f:
                 status, raw, hd = f.status, f.read(MAX_BYTES + 1), f.headers
         except urllib.error.HTTPError as e:
             try:
-                status, raw, hd = e.code, e.read(MAX_BYTES + 1), e.headers
+                with network():           # a stop signal drops the wait (stopping.py)
+                    status, raw, hd = e.code, e.read(MAX_BYTES + 1), e.headers
             finally:
                 e.close()
         except (OSError, http.client.HTTPException) as e:
