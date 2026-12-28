@@ -365,7 +365,16 @@ class Service(Quiet):
         return {"t": time.time(), "stars": sum(int(r.get("stargazers_count") or 0) for r in self.repos),
                 "forks": sum(int(r.get("forks_count") or 0) for r in self.repos),
                 "followers": len(fl) if isinstance(fl, list) else None,
-                "merged": self.gh.search_count(f"is:pr author:{self.cfg.github_user} is:merged")}
+                "merged": self._merged_total()}
+
+    def _merged_total(self) -> int | None:
+        """None when the GitHub search (its own limit: 30 a minute) does not answer: then only this line is left out
+        of the summary, and the summary itself is not lost."""
+        try:
+            return self.gh.search_count(f"is:pr author:{self.cfg.github_user} is:merged")
+        except GHError as e:
+            log.warning("weekly summary: the search for merged PRs did not answer (%s), the line is left out", e)
+            return None
 
     def weekly_data(self, since: float, prev: dict, now: dict) -> dict:
         d = stats.week(self.gh, self.cfg.github_user, [r["full_name"] for r in self.repos], since, time.time(),
