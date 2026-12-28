@@ -3,9 +3,11 @@ from __future__ import annotations
 
 import html
 import re
+import time
 from dataclasses import dataclass
 
-from .texts import TEXTS, plural, t
+from .stats import tier
+from .texts import TEXTS, day, plural, t
 
 GH = "https://github.com"
 SEVERITY = {"critical": "🔴", "high": "🟠", "medium": "🟡", "moderate": "🟡", "low": "🔵"}
@@ -293,3 +295,58 @@ def footer(host: str) -> str:
 def digest(n: int, by_kind: dict[str, int]) -> Msg:
     parts = " · ".join(f"{k} {v}" for k, v in sorted(by_kind.items(), key=lambda x: -x[1]))
     return Msg(f"📚 <b>{t('digest', events=plural(n, 'event'))}</b>\n\n{t('digest_text')}\n{esc(parts)}", None, silent=True, kind="digest")
+
+
+def _sign(n: int) -> str:
+    return f"+{n}" if n > 0 else str(n)
+
+
+def weekly(user: str, d: dict, tz: int) -> Msg:
+    """A short summary of the week. Only lines about what GitHub told us: a part that did not answer has no line, not a zero."""
+    date = lambda x: day(time.gmtime(x + tz))
+    prev, now = d.get("prev") or {}, d.get("now") or {}
+
+    def delta(k):
+        return now[k] - prev[k] if isinstance(prev.get(k), int) and isinstance(now.get(k), int) else None
+
+    L = [f"📊 <b>{t('w_title')}</b> · {date(d['since'])}–{date(d['until'])}", ""]
+    if "merged" in d:
+        L.append("🟣 " + t("w_merged", n=d["merged"]) + (t("w_opened", n=d["opened"]) if "opened" in d else ""))
+    if d.get("prs_others"):
+        L.append("📥 " + t("w_prs_others", n=d["prs_others"]))
+    if d.get("issues_opened") or d.get("issues_closed"):
+        L.append("🐞 " + t("w_issues", opened=d.get("issues_opened", 0), closed=d.get("issues_closed", 0)))
+    st = delta("stars")
+    st = d.get("stars_events") if st is None else st
+    fk = delta("forks")
+    fk = d.get("forks_events") if fk is None else fk
+    fl = delta("followers")
+    social = [f"{icon} {t(key, n=_sign(n))}" for icon, key, n in (("⭐", "w_stars", st), ("🍴", "w_forks", fk), ("👥", "w_followers", fl)) if n is not None]
+    if social:
+        L.append(" · ".join(social))
+    if "comments_others" in d:
+        L.append("💬 " + t("w_comments", n=d["comments_own"] + d["comments_others"])
+                 + (t("w_comments_others", n=d["comments_others"]) if d["comments_others"] else "")
+                 + (t("w_reviews", n=d["reviews"]) if d.get("reviews") else ""))
+        L.append("⬆️ " + t("w_pushes", n=d["pushes"]) + (t("w_releases", n=d["releases"]) if d.get("releases") else ""))
+    if "ci_failed" in d:
+        L.append("❌ " + t("w_ci_failed", n=d["ci_failed"]) if d["ci_failed"] else "✅ " + t("w_ci_ok"))
+    if "contrib" in d:
+        c = d["contrib"]
+        L.append("🟩 " + t("w_contrib", total=c["total"], commits=c["commits"], prs=c["pull_requests"], issues=c["issues"], reviews=c["reviews"]))
+    if d.get("top"):
+        L.append("🔥 " + t("w_top") + ", ".join(f"{esc(n)} ({k})" for n, k in d["top"]))
+    if len(L) == 2:
+        L.append(t("w_quiet"))
+    merged = d.get("merged_total", now.get("merged"))
+    total = [x for x in ("🟣 " + t("w_merged_total", n=merged) if isinstance(merged, int) else "",
+                         f"⭐ {now['stars']}" if isinstance(now.get("stars"), int) else "",
+                         f"👥 {now['followers']}" if isinstance(now.get("followers"), int) else "",
+                         "🟩 " + t("w_contrib_year", n=d["contrib_year"]) if isinstance(d.get("contrib_year"), int) else "") if x]
+    if total:
+        L += ["", f"<b>{t('w_total')}</b> " + " · ".join(total)]
+    if isinstance(merged, int):
+        got, goal = tier(merged)
+        if goal:
+            L.append("🦈 " + t("w_shark", tier=f" x{got + 1}" if got else "", n=merged, goal=goal, left=goal - merged))
+    return Msg("\n".join(L), f"{GH}/{user}", t("b_profile_gh"), False, "weekly")

@@ -58,9 +58,18 @@ class GitHub:
         self.opener = urllib.request.build_opener(SameHost)
 
     def get(self, path: str, params: dict | None = None, etag: str = "", modified: str = "") -> Resp:
+        return self._req("GET", path, params, etag, modified)
+
+    def post(self, path: str, body: dict) -> Resp:
+        """Only for GraphQL (contributions). It reads, even though it is a POST."""
+        return self._req("POST", path, None, "", "", json.dumps(body).encode())
+
+    def _req(self, method: str, path: str, params: dict | None, etag: str, modified: str, body: bytes | None = None) -> Resp:
         url = self.base + path + (("?" + urllib.parse.urlencode(params)) if params else "")
         h = {"Accept": "application/vnd.github+json", "X-GitHub-Api-Version": "2022-11-28",
              "User-Agent": f"github-notify/{__version__}"}
+        if body is not None:
+            h["Content-Type"] = "application/json"
         if self.token:
             h["Authorization"] = "Bearer " + self.token
         if etag:
@@ -69,7 +78,7 @@ class GitHub:
             h["If-Modified-Since"] = modified
         self.requests += 1
         try:
-            with self.opener.open(urllib.request.Request(url, headers=h), timeout=self.timeout) as f:
+            with self.opener.open(urllib.request.Request(url, data=body, headers=h, method=method), timeout=self.timeout) as f:
                 status, raw, hd = f.status, f.read(MAX_BYTES + 1), f.headers
         except urllib.error.HTTPError as e:
             try:
@@ -100,6 +109,9 @@ class GitHub:
 
     def _limits(self, hd) -> None:
         try:
+            # search (30 a minute) and GraphQL have their own limits, they must not replace the main one (5000 an hour)
+            if hd.get("X-RateLimit-Resource", "core") not in ("core", ""):
+                return
             if hd.get("X-RateLimit-Remaining") is not None:
                 self.remaining = int(hd["X-RateLimit-Remaining"])
                 self.reset = float(hd.get("X-RateLimit-Reset", 0))
@@ -119,3 +131,21 @@ class GitHub:
             if len(r.data) < 100:
                 break
         return out
+
+    def search_count(self, q: str) -> int:
+        """How many issues or PRs the GitHub search finds (total_count), without the items."""
+        r = self.get("/search/issues", {"q": q, "per_page": 1})
+        if r.status != 200 or not isinstance(r.data, dict) or not isinstance(r.data.get("total_count"), int):
+            raise GHError(f"search: HTTP {r.status}")
+        return r.data["total_count"]
+
+    def graphql(self, query: str, variables: dict | None = None) -> dict:
+        """GraphQL is only for the contributions (contributionsCollection). GitHub doesn't give it without a token."""
+        if not self.token:
+            raise PermissionError("GraphQL needs a token")
+        r = self.post("/graphql", {"query": query, "variables": variables or {}})
+        if r.status in (401, 403):
+            raise PermissionError(f"GraphQL: HTTP {r.status}")
+        if r.status != 200 or not isinstance(r.data, dict) or r.data.get("errors") or not isinstance(r.data.get("data"), dict):
+            raise GHError(f"GraphQL: HTTP {r.status}" + (" (errors in the answer)" if isinstance(r.data, dict) and r.data.get("errors") else ""))
+        return r.data["data"]

@@ -12,9 +12,10 @@ Image=localhost/github-notify:latest
 Pull=never
 Exec=exporter
 EnvironmentFile=/etc/github-notify.env
-# it does not need the bot
+# it does not need the bot or the alert gateway
 Environment=TG_BOT_TOKEN=
 Environment=TG_CHAT_ID=
+Environment=TV_TOKEN=
 PublishPort=127.0.0.1:9887:8080
 DropCapability=ALL
 NoNewPrivileges=true

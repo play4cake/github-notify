@@ -7,7 +7,7 @@ import threading
 import time
 from collections import Counter
 
-from . import __version__, render
+from . import __version__, render, stats
 from .config import Config
 from .ghapi import GHError, GitHub, RateLimited, TooBig
 from .logsetup import journal, log
@@ -348,6 +348,64 @@ class Service(Quiet):
             self.st.set("notif_base", True)
             self.st.set("notif_mod", r.last_modified)
 
+    # --- the weekly summary
+    def weekly_slot(self, now: float | None = None) -> float:
+        """The last moment of WEEKLY_AT (unix time), not later than now."""
+        day, h, m = self.cfg.weekly_at
+        off, now = self.cfg.weekly_tz, time.time() if now is None else now
+        local = now + off
+        midnight = local - local % 86400
+        slot = midnight - ((time.gmtime(local).tm_wday - day) % 7) * 86400 + h * 3600 + m * 60
+        if slot > local:
+            slot -= 7 * 86400
+        return slot - off
+
+    def weekly_snapshot(self) -> dict:
+        fl = self.st.get("followers")
+        return {"t": time.time(), "stars": sum(int(r.get("stargazers_count") or 0) for r in self.repos),
+                "forks": sum(int(r.get("forks_count") or 0) for r in self.repos),
+                "followers": len(fl) if isinstance(fl, list) else None,
+                "merged": self.gh.search_count(f"is:pr author:{self.cfg.github_user} is:merged")}
+
+    def weekly_data(self, since: float, prev: dict, now: dict) -> dict:
+        d = stats.week(self.gh, self.cfg.github_user, [r["full_name"] for r in self.repos], since, time.time(),
+                       ci=self.cfg.watch_ci and "ci" not in self.disabled, ignore=tuple(self.cfg.ignore_actors))
+        d["prev"], d["now"] = prev, now
+        return d
+
+    def weekly(self) -> None:
+        """At WEEKLY_AT one message with the numbers of the week. The first start only remembers where to count from.
+        A summary missed while the service was stopped is sent at the start, for the whole period."""
+        if not self.cfg.weekly_at or self.dry or not self.repos:
+            return
+        slot = self.weekly_slot()
+        last, key = self.st.get("weekly:last"), f"weekly:{int(slot)}"
+        if (last is not None and slot <= last) or self.st.seen(key):
+            return
+        now = self.weekly_snapshot()
+        if last is None:
+            self.st.set("weekly:snap", now)
+            self.st.set("weekly:last", slot)
+            log.info("weekly summary: the starting point is remembered, the first summary comes on %s", time.strftime(
+                "%a %H:%M", time.gmtime(self.weekly_slot(slot + 8 * 86400) + self.cfg.weekly_tz)))
+            return
+        prev = self.st.get("weekly:snap") or {}
+        since = last                      # the period starts at the last slot, not at the snapshot: the first one may be from the middle of the week
+        if (prev.get("t") or 0) > last + 86400:
+            prev = {}                     # a snapshot made long after the start of the period would give wrong deltas: stars from events then
+        msg = render.weekly(self.cfg.github_user, self.weekly_data(since, prev, now), self.cfg.weekly_tz)
+        self.emit(msg, [key])
+        self.st.set("weekly:snap", now)
+        self.st.set("weekly:last", slot)
+        self.counters["weekly"] += 1
+        log.info("weekly summary is in the queue (since %s)", time.strftime("%Y-%m-%d %H:%M", time.gmtime(since + self.cfg.weekly_tz)))
+
+    def weekly_preview(self, days: int = 7) -> Msg:
+        """For the command weekly-preview: the summary of the last days, without the state (stars from events)."""
+        self.refresh_repos()
+        now = self.weekly_snapshot()
+        return render.weekly(self.cfg.github_user, self.weekly_data(time.time() - days * 86400, {}, now), self.cfg.weekly_tz)
+
     # --- sending
     def flush(self) -> None:
         """The queue -> Telegram. Everything above MAX_PER_PASS becomes one message, but never a security alert:
@@ -356,19 +414,25 @@ class Service(Quiet):
             return
         rows = self.st.pending(200)
         if len(rows) > self.cfg.max_per_pass:
-            extra = [r for r in rows if r[5] != "alert"][self.cfg.max_per_pass - 1:]
+            extra = [r for r in rows if r[5] not in ("alert", "weekly")][self.cfg.max_per_pass - 1:]      # the weekly summary is not hidden either
             if extra:
                 d = render.digest(len(extra), dict(Counter(r[5] or "event" for r in extra)))
                 for r in extra:
                     self.st.done(r[0])
                 self.st.enqueue(d.text, None, None, True, "digest")
                 rows = self.st.pending(200)
-        for i, text, label, url, silent, kind, attempts in rows:
+        for i, text, label, url, silent, kind, attempts, created in rows:
             try:
-                self.tg.send(text + render.footer(self.cfg.host_label), (label, url) if url and label else None, bool(silent))
+                # the footer is only for the bot: the gateway signs messages itself
+                self.tg.send(text, (label, url) if url and label else None, bool(silent),
+                             level=self.level(kind), created=created, footer=render.footer(self.cfg.host_label))
             except TgError as e:
                 self.counters["tg_errors"] += 1
                 self.st.failed(i, str(e))
+                if e.drop:
+                    log.error("message %s [%s] dropped: %s", i, kind, e)
+                    self.st.done(i)
+                    continue
                 if e.retry_after:
                     self.warn_once("tg", f"Telegram asks to wait {e.retry_after} s, the message stays in the queue")
                     self.stop.wait(min(e.retry_after, 60))
@@ -385,7 +449,24 @@ class Service(Quiet):
                 self.sent_by_kind[kind or "event"] += 1
                 journal(kind or "event", text, url, bool(silent))
                 self.recovered("tg", "Telegram")
-                log.info("sent [%s]%s %s", kind or "event", " (no sound)" if silent else "", self.title(text))
+                route = getattr(self.tg, "last_route", "") or "direct"
+                self.counters["sent_" + route] += 1
+                if route == "fallback":
+                    self.warn_once("gateway", "the alert gateway did not take the message, it went to the bot directly")
+                elif route == "gateway":
+                    self.recovered("gateway", "the alert gateway")
+                log.info("sent [%s]%s%s %s", kind or "event", " (no sound)" if silent else "",
+                         {"gateway": " through the gateway", "fallback": " bypassing the gateway"}.get(route, ""), self.title(text))
+
+    @staticmethod
+    def level(kind: str | None) -> str:
+        """The level for the gateway: security alerts are critical, summaries and the start are info, the rest is a warning.
+        The sound is set by the message (silent), not by the level."""
+        if kind == "alert":
+            return "crit"
+        if kind in ("digest", "startup", "weekly", "test"):
+            return "info"
+        return "warn"
 
     @staticmethod
     def title(text: str) -> str:
@@ -425,6 +506,13 @@ class Service(Quiet):
             raise
         except GHError as e:
             self.warn_once("poll_alerts", f"poll_alerts: {e}")
+        try:
+            self.weekly()
+            self.recovered("weekly", "the weekly summary")
+        except RateLimited:
+            raise
+        except GHError as e:
+            self.warn_once("weekly", f"the weekly summary: {e}; trying again in the next pass")
         self.flush()
         self.counters["passes"] += 1
         if self.gh.remaining is not None and self.gh.remaining < 200:

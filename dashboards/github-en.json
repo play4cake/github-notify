@@ -1,7 +1,7 @@
 {
   "uid": "github-notify-en",
   "title": "GitHub repositories",
-  "description": "Stars, traffic, CI, releases and security of your GitHub repositories. https://github.com/play4cake/github-notify",
+  "description": "Stars, traffic, CI, releases and security of your GitHub repositories, and your activity on GitHub. https://github.com/play4cake/github-notify",
   "tags": [
     "github"
   ],
@@ -1564,7 +1564,7 @@
     {
       "id": 24,
       "type": "row",
-      "title": "Repositories",
+      "title": "Activity and achievements",
       "collapsed": false,
       "panels": [],
       "gridPos": {
@@ -1576,6 +1576,808 @@
     },
     {
       "id": 25,
+      "type": "stat",
+      "title": "PRs merged 🟣",
+      "description": "Your merged pull requests in all repositories on GitHub, for all the time (search is:pr author:… is:merged)",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${datasource}"
+      },
+      "gridPos": {
+        "h": 4,
+        "w": 4,
+        "x": 0,
+        "y": 26
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${datasource}"
+          },
+          "expr": "max(github_user_pull_requests{state=\"merged\"})",
+          "legendFormat": "",
+          "refId": "A",
+          "range": true,
+          "instant": false
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "none",
+          "color": {
+            "mode": "thresholds"
+          },
+          "noValue": "—",
+          "decimals": 0,
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "#A352CC",
+                "value": null
+              }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "colorMode": "value",
+        "graphMode": "area",
+        "justifyMode": "center",
+        "textMode": "value",
+        "wideLayout": true,
+        "showPercentChange": false,
+        "orientation": "auto",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        }
+      }
+    },
+    {
+      "id": 26,
+      "type": "stat",
+      "title": "All PRs",
+      "description": "Open, merged and closed",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${datasource}"
+      },
+      "gridPos": {
+        "h": 4,
+        "w": 3,
+        "x": 4,
+        "y": 26
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${datasource}"
+          },
+          "expr": "max(github_user_pull_requests{state=\"all\"})",
+          "legendFormat": "",
+          "refId": "A",
+          "range": false,
+          "instant": true
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "none",
+          "color": {
+            "mode": "thresholds"
+          },
+          "noValue": "—",
+          "decimals": 0,
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "#3274D9",
+                "value": null
+              }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "colorMode": "value",
+        "graphMode": "none",
+        "justifyMode": "center",
+        "textMode": "value",
+        "wideLayout": true,
+        "showPercentChange": false,
+        "orientation": "auto",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        }
+      }
+    },
+    {
+      "id": 27,
+      "type": "stat",
+      "title": "Issues opened",
+      "description": "",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${datasource}"
+      },
+      "gridPos": {
+        "h": 4,
+        "w": 3,
+        "x": 7,
+        "y": 26
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${datasource}"
+          },
+          "expr": "max(github_user_issues_opened)",
+          "legendFormat": "",
+          "refId": "A",
+          "range": false,
+          "instant": true
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "none",
+          "color": {
+            "mode": "thresholds"
+          },
+          "noValue": "—",
+          "decimals": 0,
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "#FF9830",
+                "value": null
+              }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "colorMode": "value",
+        "graphMode": "none",
+        "justifyMode": "center",
+        "textMode": "value",
+        "wideLayout": true,
+        "showPercentChange": false,
+        "orientation": "auto",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        }
+      }
+    },
+    {
+      "id": 28,
+      "type": "stat",
+      "title": "Contributions, year 🟩",
+      "description": "Like \"N contributions in the last year\" on your profile. Needs a token, GitHub gives GraphQL only with one",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${datasource}"
+      },
+      "gridPos": {
+        "h": 4,
+        "w": 4,
+        "x": 10,
+        "y": 26
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${datasource}"
+          },
+          "expr": "max(github_user_contributions_year)",
+          "legendFormat": "",
+          "refId": "A",
+          "range": true,
+          "instant": false
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "none",
+          "color": {
+            "mode": "thresholds"
+          },
+          "noValue": "—",
+          "decimals": 0,
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "#56A64B",
+                "value": null
+              }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "colorMode": "value",
+        "graphMode": "area",
+        "justifyMode": "center",
+        "textMode": "value",
+        "wideLayout": true,
+        "showPercentChange": false,
+        "orientation": "auto",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        }
+      }
+    },
+    {
+      "id": 29,
+      "type": "stat",
+      "title": "Pull Shark 🦈",
+      "description": "The achievement for merged PRs: x1 = 2, x2 = 16, x3 = 128, x4 = 1024",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${datasource}"
+      },
+      "gridPos": {
+        "h": 4,
+        "w": 3,
+        "x": 14,
+        "y": 26
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${datasource}"
+          },
+          "expr": "max(github_user_achievement_tier{achievement=\"pull_shark\"})",
+          "legendFormat": "",
+          "refId": "A",
+          "range": false,
+          "instant": true
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "none",
+          "color": {
+            "mode": "thresholds"
+          },
+          "noValue": "—",
+          "decimals": 0,
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "#8e8e8e",
+                "value": null
+              },
+              {
+                "color": "#3274D9",
+                "value": 1
+              },
+              {
+                "color": "#A352CC",
+                "value": 3
+              },
+              {
+                "color": "#F2CC0C",
+                "value": 4
+              }
+            ]
+          },
+          "mappings": [
+            {
+              "type": "value",
+              "options": {
+                "0": {
+                  "text": "not yet",
+                  "index": 0
+                },
+                "1": {
+                  "text": "x1",
+                  "index": 1
+                },
+                "2": {
+                  "text": "x2",
+                  "index": 2
+                },
+                "3": {
+                  "text": "x3",
+                  "index": 3
+                },
+                "4": {
+                  "text": "x4 (all)",
+                  "index": 4
+                }
+              }
+            }
+          ]
+        },
+        "overrides": []
+      },
+      "options": {
+        "colorMode": "background",
+        "graphMode": "none",
+        "justifyMode": "center",
+        "textMode": "value",
+        "wideLayout": true,
+        "showPercentChange": false,
+        "orientation": "auto",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        }
+      }
+    },
+    {
+      "id": 30,
+      "type": "stat",
+      "title": "To the next tier",
+      "description": "How many merged PRs are left until the next tier of Pull Shark",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${datasource}"
+      },
+      "gridPos": {
+        "h": 4,
+        "w": 3,
+        "x": 17,
+        "y": 26
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${datasource}"
+          },
+          "expr": "max(github_user_achievement_next{achievement=\"pull_shark\"}) - max(github_user_pull_requests{state=\"merged\"})",
+          "legendFormat": "",
+          "refId": "A",
+          "range": false,
+          "instant": true
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "none",
+          "color": {
+            "mode": "thresholds"
+          },
+          "noValue": "all taken",
+          "decimals": 0,
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "text",
+                "value": null
+              }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "colorMode": "value",
+        "graphMode": "none",
+        "justifyMode": "center",
+        "textMode": "value",
+        "wideLayout": true,
+        "showPercentChange": false,
+        "orientation": "auto",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        }
+      }
+    },
+    {
+      "id": 31,
+      "type": "stat",
+      "title": "Tier progress",
+      "description": "",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${datasource}"
+      },
+      "gridPos": {
+        "h": 4,
+        "w": 4,
+        "x": 20,
+        "y": 26
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${datasource}"
+          },
+          "expr": "max(github_user_pull_requests{state=\"merged\"}) / max(github_user_achievement_next{achievement=\"pull_shark\"})",
+          "legendFormat": "",
+          "refId": "A",
+          "range": false,
+          "instant": true
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percentunit",
+          "color": {
+            "mode": "thresholds"
+          },
+          "noValue": "—",
+          "decimals": 0,
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "#3274D9",
+                "value": null
+              },
+              {
+                "color": "#A352CC",
+                "value": 0.5
+              },
+              {
+                "color": "#56A64B",
+                "value": 0.9
+              }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "colorMode": "background",
+        "graphMode": "none",
+        "justifyMode": "center",
+        "textMode": "value",
+        "wideLayout": true,
+        "showPercentChange": false,
+        "orientation": "auto",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        }
+      }
+    },
+    {
+      "id": 32,
+      "type": "timeseries",
+      "title": "Pull requests: merged and all",
+      "description": "For all the time. The dashed line is the next tier of the achievement",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${datasource}"
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 0,
+        "y": 30
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${datasource}"
+          },
+          "expr": "max(github_user_pull_requests{state=\"merged\"})",
+          "legendFormat": "merged",
+          "refId": "A",
+          "range": true,
+          "instant": false
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${datasource}"
+          },
+          "expr": "max(github_user_pull_requests{state=\"all\"})",
+          "legendFormat": "all",
+          "refId": "B",
+          "range": true,
+          "instant": false
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${datasource}"
+          },
+          "expr": "max(github_user_achievement_next{achievement=\"pull_shark\"})",
+          "legendFormat": "Pull Shark goal",
+          "refId": "C",
+          "range": true,
+          "instant": false
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "none",
+          "decimals": 0,
+          "color": {
+            "mode": "palette-classic"
+          },
+          "custom": {
+            "drawStyle": "line",
+            "lineWidth": 2,
+            "fillOpacity": 18,
+            "gradientMode": "opacity",
+            "showPoints": "never",
+            "lineInterpolation": "smooth",
+            "spanNulls": true,
+            "axisSoftMin": 0,
+            "stacking": {
+              "mode": "none",
+              "group": "A"
+            },
+            "barAlignment": 0
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "merged"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#A352CC"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "all"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#3274D9"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Pull Shark goal"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#8e8e8e"
+                }
+              },
+              {
+                "id": "custom.lineStyle",
+                "value": {
+                  "fill": "dash",
+                  "dash": [
+                    10,
+                    10
+                  ]
+                }
+              },
+              {
+                "id": "custom.fillOpacity",
+                "value": 0
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true,
+          "calcs": []
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      }
+    },
+    {
+      "id": 33,
+      "type": "timeseries",
+      "title": "Contributions in 12 months by kind",
+      "description": "A moving window of 12 months: it grows with new work and falls when old work gets older than a year",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${datasource}"
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 12,
+        "y": 30
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${datasource}"
+          },
+          "expr": "max by (kind) (github_user_contributions_year_kind)",
+          "legendFormat": "{{kind}}",
+          "refId": "A",
+          "range": true,
+          "instant": false
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "none",
+          "decimals": 0,
+          "color": {
+            "mode": "palette-classic"
+          },
+          "custom": {
+            "drawStyle": "line",
+            "lineWidth": 2,
+            "fillOpacity": 18,
+            "gradientMode": "opacity",
+            "showPoints": "never",
+            "lineInterpolation": "smooth",
+            "spanNulls": true,
+            "axisSoftMin": 0,
+            "stacking": {
+              "mode": "normal",
+              "group": "A"
+            },
+            "barAlignment": 0
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "commits"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "commits"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "pull_requests"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "pull requests"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "issues"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "issues"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "reviews"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "reviews"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "repositories"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "new repositories"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "private"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "private"
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true,
+          "calcs": []
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      }
+    },
+    {
+      "id": 34,
+      "type": "row",
+      "title": "Repositories",
+      "collapsed": false,
+      "panels": [],
+      "gridPos": {
+        "h": 1,
+        "w": 24,
+        "x": 0,
+        "y": 38
+      }
+    },
+    {
+      "id": 35,
       "type": "table",
       "title": "All repositories",
       "description": "",
@@ -1587,7 +2389,7 @@
         "h": 9,
         "w": 24,
         "x": 0,
-        "y": 26
+        "y": 39
       },
       "targets": [
         {
@@ -2033,7 +2835,7 @@
       ]
     },
     {
-      "id": 26,
+      "id": 36,
       "type": "row",
       "title": "CI and security",
       "collapsed": false,
@@ -2042,11 +2844,11 @@
         "h": 1,
         "w": 24,
         "x": 0,
-        "y": 35
+        "y": 48
       }
     },
     {
-      "id": 27,
+      "id": 37,
       "type": "table",
       "title": "The last run of every workflow on the main branch",
       "description": "",
@@ -2058,7 +2860,7 @@
         "h": 9,
         "w": 14,
         "x": 0,
-        "y": 36
+        "y": 49
       },
       "targets": [
         {
@@ -2232,7 +3034,7 @@
       ]
     },
     {
-      "id": 28,
+      "id": 38,
       "type": "timeseries",
       "title": "CI runs by result, the latest 50 of every repository",
       "description": "",
@@ -2244,7 +3046,7 @@
         "h": 9,
         "w": 10,
         "x": 14,
-        "y": 36
+        "y": 49
       },
       "targets": [
         {
@@ -2389,7 +3191,7 @@
       }
     },
     {
-      "id": 29,
+      "id": 39,
       "type": "bargauge",
       "title": "Security alerts by repository",
       "description": "",
@@ -2401,7 +3203,7 @@
         "h": 8,
         "w": 8,
         "x": 0,
-        "y": 45
+        "y": 58
       },
       "targets": [
         {
@@ -2460,7 +3262,7 @@
       }
     },
     {
-      "id": 30,
+      "id": 40,
       "type": "bargauge",
       "title": "Views in 14 days, top 10",
       "description": "",
@@ -2472,7 +3274,7 @@
         "h": 8,
         "w": 8,
         "x": 8,
-        "y": 45
+        "y": 58
       },
       "targets": [
         {
@@ -2527,7 +3329,7 @@
       }
     },
     {
-      "id": 31,
+      "id": 41,
       "type": "bargauge",
       "title": "Clones in 14 days, top 10",
       "description": "",
@@ -2539,7 +3341,7 @@
         "h": 8,
         "w": 8,
         "x": 16,
-        "y": 45
+        "y": 58
       },
       "targets": [
         {
@@ -2594,7 +3396,7 @@
       }
     },
     {
-      "id": 32,
+      "id": 42,
       "type": "row",
       "title": "Where people come from and what they read, 14 days",
       "collapsed": false,
@@ -2603,11 +3405,11 @@
         "h": 1,
         "w": 24,
         "x": 0,
-        "y": 53
+        "y": 66
       }
     },
     {
-      "id": 33,
+      "id": 43,
       "type": "table",
       "title": "Sites",
       "description": "",
@@ -2619,7 +3421,7 @@
         "h": 8,
         "w": 12,
         "x": 0,
-        "y": 54
+        "y": 67
       },
       "targets": [
         {
@@ -2725,7 +3527,7 @@
       ]
     },
     {
-      "id": 34,
+      "id": 44,
       "type": "table",
       "title": "Popular pages",
       "description": "",
@@ -2737,7 +3539,7 @@
         "h": 8,
         "w": 12,
         "x": 12,
-        "y": 54
+        "y": 67
       },
       "targets": [
         {
@@ -2843,7 +3645,7 @@
       ]
     },
     {
-      "id": 35,
+      "id": 45,
       "type": "row",
       "title": "Releases",
       "collapsed": false,
@@ -2852,11 +3654,11 @@
         "h": 1,
         "w": 24,
         "x": 0,
-        "y": 62
+        "y": 75
       }
     },
     {
-      "id": 36,
+      "id": 46,
       "type": "table",
       "title": "The latest release of every repository",
       "description": "",
@@ -2868,7 +3670,7 @@
         "h": 8,
         "w": 12,
         "x": 0,
-        "y": 63
+        "y": 76
       },
       "targets": [
         {
@@ -3047,7 +3849,7 @@
       ]
     },
     {
-      "id": 37,
+      "id": 47,
       "type": "table",
       "title": "Downloads by file",
       "description": "",
@@ -3059,7 +3861,7 @@
         "h": 8,
         "w": 12,
         "x": 12,
-        "y": 63
+        "y": 76
       },
       "targets": [
         {
@@ -3179,7 +3981,7 @@
       ]
     },
     {
-      "id": 38,
+      "id": 48,
       "type": "row",
       "title": "Messages to Telegram (github-notify)",
       "collapsed": false,
@@ -3188,11 +3990,11 @@
         "h": 1,
         "w": 24,
         "x": 0,
-        "y": 71
+        "y": 84
       }
     },
     {
-      "id": 39,
+      "id": 49,
       "type": "stat",
       "title": "Service",
       "description": "Prometheus gets the metrics, and the last poll of GitHub was not long ago",
@@ -3204,7 +4006,7 @@
         "h": 4,
         "w": 3,
         "x": 0,
-        "y": 72
+        "y": 85
       },
       "targets": [
         {
@@ -3278,7 +4080,7 @@
       }
     },
     {
-      "id": 40,
+      "id": 50,
       "type": "stat",
       "title": "Sent, 24 h",
       "description": "",
@@ -3290,7 +4092,7 @@
         "h": 4,
         "w": 3,
         "x": 3,
-        "y": 72
+        "y": 85
       },
       "targets": [
         {
@@ -3343,7 +4145,7 @@
       }
     },
     {
-      "id": 41,
+      "id": 51,
       "type": "stat",
       "title": "In the queue",
       "description": "Telegram has not taken them yet, the service tries again by itself",
@@ -3355,7 +4157,7 @@
         "h": 4,
         "w": 3,
         "x": 6,
-        "y": 72
+        "y": 85
       },
       "targets": [
         {
@@ -3416,7 +4218,7 @@
       }
     },
     {
-      "id": 42,
+      "id": 52,
       "type": "stat",
       "title": "API limit",
       "description": "Requests left of 5000 in an hour, both services use one token",
@@ -3428,7 +4230,7 @@
         "h": 4,
         "w": 3,
         "x": 9,
-        "y": 72
+        "y": 85
       },
       "targets": [
         {
@@ -3489,7 +4291,7 @@
       }
     },
     {
-      "id": 43,
+      "id": 53,
       "type": "stat",
       "title": "Sources off",
       "description": "Sources the token has no rights for. 1 is normal: personal notifications need a classic token",
@@ -3501,7 +4303,7 @@
         "h": 4,
         "w": 3,
         "x": 12,
-        "y": 72
+        "y": 85
       },
       "targets": [
         {
@@ -3558,7 +4360,7 @@
       }
     },
     {
-      "id": 44,
+      "id": 54,
       "type": "stat",
       "title": "Works for",
       "description": "",
@@ -3570,7 +4372,7 @@
         "h": 4,
         "w": 3,
         "x": 15,
-        "y": 72
+        "y": 85
       },
       "targets": [
         {
@@ -3623,7 +4425,7 @@
       }
     },
     {
-      "id": 45,
+      "id": 55,
       "type": "stat",
       "title": "Version",
       "description": "",
@@ -3635,7 +4437,7 @@
         "h": 4,
         "w": 3,
         "x": 18,
-        "y": 72
+        "y": 85
       },
       "targets": [
         {
@@ -3688,7 +4490,7 @@
       }
     },
     {
-      "id": 46,
+      "id": 56,
       "type": "stat",
       "title": "Watched",
       "description": "",
@@ -3700,7 +4502,7 @@
         "h": 4,
         "w": 3,
         "x": 21,
-        "y": 72
+        "y": 85
       },
       "targets": [
         {
@@ -3753,7 +4555,7 @@
       }
     },
     {
-      "id": 47,
+      "id": 57,
       "type": "timeseries",
       "title": "What was sent",
       "description": "",
@@ -3763,9 +4565,9 @@
       },
       "gridPos": {
         "h": 7,
-        "w": 8,
+        "w": 6,
         "x": 0,
-        "y": 76
+        "y": 89
       },
       "targets": [
         {
@@ -3820,7 +4622,171 @@
       }
     },
     {
-      "id": 48,
+      "id": 58,
+      "type": "timeseries",
+      "title": "How messages went",
+      "description": "By the bot, or through the optional alert gateway (TV_URL). Late: events that GitHub showed later than LATE_AFTER",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${datasource}"
+      },
+      "gridPos": {
+        "h": 7,
+        "w": 6,
+        "x": 6,
+        "y": 89
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${datasource}"
+          },
+          "expr": "sum(increase(github_notify_events_total{job=\"github-notify\", what=\"sent_direct\"}[$__interval]))",
+          "legendFormat": "by the bot",
+          "refId": "A",
+          "range": true,
+          "instant": false,
+          "interval": "1h"
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${datasource}"
+          },
+          "expr": "sum(increase(github_notify_events_total{job=\"github-notify\", what=\"sent_gateway\"}[$__interval]))",
+          "legendFormat": "through the gateway",
+          "refId": "B",
+          "range": true,
+          "instant": false,
+          "interval": "1h"
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${datasource}"
+          },
+          "expr": "sum(increase(github_notify_events_total{job=\"github-notify\", what=\"sent_fallback\"}[$__interval]))",
+          "legendFormat": "bypassed the gateway",
+          "refId": "C",
+          "range": true,
+          "instant": false,
+          "interval": "1h"
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${datasource}"
+          },
+          "expr": "sum(increase(github_notify_events_total{job=\"github-notify\", what=\"events_late\"}[$__interval]))",
+          "legendFormat": "GitHub was late",
+          "refId": "D",
+          "range": true,
+          "instant": false,
+          "interval": "1h"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "none",
+          "decimals": 0,
+          "color": {
+            "mode": "palette-classic"
+          },
+          "custom": {
+            "drawStyle": "bars",
+            "lineWidth": 1,
+            "fillOpacity": 80,
+            "gradientMode": "none",
+            "showPoints": "never",
+            "lineInterpolation": "linear",
+            "spanNulls": true,
+            "axisSoftMin": 0,
+            "stacking": {
+              "mode": "none",
+              "group": "A"
+            },
+            "barAlignment": 0
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "by the bot"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#3274D9"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "through the gateway"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#56A64B"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "bypassed the gateway"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#FF9830"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "GitHub was late"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#8e8e8e"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true,
+          "calcs": []
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      }
+    },
+    {
+      "id": 59,
       "type": "timeseries",
       "title": "Errors",
       "description": "",
@@ -3830,9 +4796,9 @@
       },
       "gridPos": {
         "h": 7,
-        "w": 8,
-        "x": 8,
-        "y": 76
+        "w": 6,
+        "x": 12,
+        "y": 89
       },
       "targets": [
         {
@@ -3957,7 +4923,7 @@
       }
     },
     {
-      "id": 49,
+      "id": 60,
       "type": "timeseries",
       "title": "GitHub requests left in the hour",
       "description": "",
@@ -3967,9 +4933,9 @@
       },
       "gridPos": {
         "h": 7,
-        "w": 8,
-        "x": 16,
-        "y": 76
+        "w": 6,
+        "x": 18,
+        "y": 89
       },
       "targets": [
         {
@@ -4034,7 +5000,7 @@
       }
     },
     {
-      "id": 50,
+      "id": 61,
       "type": "row",
       "title": "Exporter (github-exporter)",
       "collapsed": false,
@@ -4043,11 +5009,11 @@
         "h": 1,
         "w": 24,
         "x": 0,
-        "y": 83
+        "y": 96
       }
     },
     {
-      "id": 51,
+      "id": 62,
       "type": "stat",
       "title": "Exporter",
       "description": "",
@@ -4059,7 +5025,7 @@
         "h": 8,
         "w": 4,
         "x": 0,
-        "y": 84
+        "y": 97
       },
       "targets": [
         {
@@ -4133,7 +5099,7 @@
       }
     },
     {
-      "id": 52,
+      "id": 63,
       "type": "table",
       "title": "Parts",
       "description": "",
@@ -4145,7 +5111,7 @@
         "h": 8,
         "w": 20,
         "x": 4,
-        "y": 84
+        "y": 97
       },
       "targets": [
         {

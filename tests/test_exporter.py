@@ -35,6 +35,8 @@ class Exp(unittest.TestCase):
         R[f"/repos/{N}/dependabot/alerts"] = (200, [{"security_advisory": {"severity": "high"}}, {"security_advisory": {"severity": "high"}}, {"security_advisory": {"severity": "low"}}], {})
         R[f"/repos/{N}/secret-scanning/alerts"] = (200, [{}], {})
         R["/users/octocat"] = (200, {"followers": 3, "following": 1, "public_repos": 14}, {})
+        R["/search/issues"] = (200, {"total_count": 3, "items": []}, {"X-RateLimit-Resource": "search"})      # the part activity
+        R["/graphql"] = (200, {"data": {"user": {"contributionsCollection": {"contributionCalendar": {"totalContributions": 9}}}}}, {})
         self.cfg = Config(github_token="t", github_user="octocat", github_api=self.gh.url, status_port=0)
         self.exp = exporter.Exporter(self.cfg, GitHub(self.gh.url, "t"))
 

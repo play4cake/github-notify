@@ -158,6 +158,45 @@ def build(lang):
     graph(t("Release downloads", "Скачивания релизов"), [tgt(short(f"github_repo_downloads_total{R}"), "{{name}}")], 16, y, 8, 7, stack=True)
     y += 7
 
+    # ---- activity and achievements: the part "activity" of the exporter, every 30 minutes.
+    # The GitHub search counts PRs and issues of the user in all repositories, not only in your own; GraphQL gives the contributions.
+    row(t("Activity and achievements", "Активность и достижения"), y)
+    y += 1
+    merged, all_prs = 'max(github_user_pull_requests{state="merged"})', 'max(github_user_pull_requests{state="all"})'
+    goal = 'max(github_user_achievement_next{achievement="pull_shark"})'
+    tiers = [{"type": "value", "options": {str(i): {"text": name, "index": i} for i, name in
+                                           enumerate((t("not yet", "ещё нет"), "x1", "x2", "x3", t("x4 (all)", "x4 (максимум)")))}}]
+    stat(t("PRs merged 🟣", "Влито PR 🟣"), merged, 0, y, steps(PURPLE), w=4, area=True,
+         desc=t("Your merged pull requests in all repositories on GitHub, for all the time (search is:pr author:… is:merged)",
+                "Ваши влитые pull request'ы во всех репозиториях GitHub за всё время (поиск is:pr author:… is:merged)"))
+    stat(t("All PRs", "PR всего"), all_prs, 4, y, desc=t("Open, merged and closed", "Открытые, влитые и закрытые"))
+    stat(t("Issues opened", "Issues создано"), "max(github_user_issues_opened)", 7, y, steps(ORANGE))
+    stat(t("Contributions, year 🟩", "Вклад за год 🟩"), "max(github_user_contributions_year)", 10, y, steps(GREEN), w=4, area=True,
+         desc=t('Like "N contributions in the last year" on your profile. Needs a token, GitHub gives GraphQL only with one',
+                "Как «N contributions in the last year» в профиле. Нужен токен: без него GitHub не отдаёт GraphQL"))
+    stat("Pull Shark 🦈", 'max(github_user_achievement_tier{achievement="pull_shark"})', 14, y, steps(GREY, (1, BLUE), (3, PURPLE), (4, YELLOW)),
+         background=True, mappings=tiers, desc=t("The achievement for merged PRs: x1 = 2, x2 = 16, x3 = 128, x4 = 1024",
+                                                 "Достижение за влитые PR: x1 = 2, x2 = 16, x3 = 128, x4 = 1024"))
+    stat(t("To the next tier", "До следующего уровня"), f"{goal} - {merged}", 17, y, steps(TEXT), no_value=t("all taken", "всё взято"),
+         desc=t("How many merged PRs are left until the next tier of Pull Shark", "Сколько ещё влитых PR нужно до следующего уровня Pull Shark"))
+    stat(t("Tier progress", "Прогресс уровня"), f"{merged} / {goal}", 20, y, steps(BLUE, (0.5, PURPLE), (0.9, GREEN)), w=4, unit="percentunit",
+         background=True)
+    y += 4
+    m_name, a_name, g_name = t("merged", "влитые"), t("all", "все"), t("Pull Shark goal", "цель Pull Shark")
+    graph(t("Pull requests: merged and all", "PR: влитые и все"), [tgt(merged, m_name), tgt(all_prs, a_name, "B"), tgt(goal, g_name, "C")], 0, y, 12, 8,
+          [paint(m_name, PURPLE), paint(a_name, BLUE),
+           {"matcher": {"id": "byName", "options": g_name}, "properties": [{"id": "color", "value": {"mode": "fixed", "fixedColor": GREY}},
+                                                                            {"id": "custom.lineStyle", "value": {"fill": "dash", "dash": [10, 10]}},
+                                                                            {"id": "custom.fillOpacity", "value": 0}]}],
+          desc=t("For all the time. The dashed line is the next tier of the achievement", "Накопительно за всё время; пунктир - следующий уровень достижения"))
+    kinds = {"commits": t("commits", "коммиты"), "pull_requests": t("pull requests", "PR"), "issues": "issues", "reviews": t("reviews", "ревью"),
+             "repositories": t("new repositories", "новые репозитории"), "private": t("private", "приватный вклад")}
+    graph(t("Contributions in 12 months by kind", "Вклад за 12 месяцев по видам"), [tgt("max by (kind) (github_user_contributions_year_kind)", "{{kind}}")],
+          12, y, 12, 8, [props(k, displayName=v) for k, v in kinds.items()], stack=True,
+          desc=t("A moving window of 12 months: it grows with new work and falls when old work gets older than a year",
+                 "Скользящее окно 12 месяцев: растёт с новой работой и падает, когда старая уходит за год"))
+    y += 8
+
     # ---- repositories
     row(t("Repositories", "Репозитории"), y)
     y += 1
@@ -235,12 +274,18 @@ def build(lang):
     stat(t("Version", "Версия"), f"github_notify_info{{{N}}}", 18, y, steps(PURPLE), legend="{{version}}")
     stat(t("Watched", "В опросе"), f"max(github_notify_repos{{{N}}})", 21, y)
     y += 4
-    graph(t("What was sent", "Что отправлено"), [tgt(f"sum by (kind) (increase(github_notify_sent_total{{{N}}}[$__interval]))", "{{kind}}", interval="1h")], 0, y, 8, 7, bars=True, stack=True)
+    graph(t("What was sent", "Что отправлено"), [tgt(f"sum by (kind) (increase(github_notify_sent_total{{{N}}}[$__interval]))", "{{kind}}", interval="1h")], 0, y, 6, 7, bars=True, stack=True)
+    routes = [(t("by the bot", "ботом"), "sent_direct", BLUE), (t("through the gateway", "через шлюз"), "sent_gateway", GREEN),
+              (t("bypassed the gateway", "мимо шлюза"), "sent_fallback", ORANGE), (t("GitHub was late", "GitHub опоздал"), "events_late", GREY)]
+    graph(t("How messages went", "Как ушли сообщения"), [tgt(f'sum(increase(github_notify_events_total{{{N}, what="{what}"}}[$__interval]))', name, ref, interval="1h")
+                                                          for ref, (name, what, _) in zip("ABCD", routes)], 6, y, 6, 7, [paint(name, color) for name, _, color in routes], bars=True,
+          desc=t("By the bot, or through the optional alert gateway (TV_URL). Late: events that GitHub showed later than LATE_AFTER",
+                 "Ботом или через необязательный шлюз алертов (TV_URL). Опоздал: события, которые GitHub показал позже LATE_AFTER"))
     errors = [(t("loop", "цикл"), "pass_errors", RED), ("GitHub", "gh_errors", PURPLE), ("Telegram", "tg_errors", ORANGE)]
     graph(t("Errors", "Ошибки"), [tgt(f'sum(increase(github_notify_events_total{{{N}, what="{what}"}}[$__interval]))', name, ref, interval="1h")
-                                  for ref, (name, what, _) in zip("ABC", errors)], 8, y, 8, 7, [paint(name, color) for name, _, color in errors], bars=True)
+                                  for ref, (name, what, _) in zip("ABC", errors)], 12, y, 6, 7, [paint(name, color) for name, _, color in errors], bars=True)
     graph(t("GitHub requests left in the hour", "Остаток запросов GitHub в часе"),
-          [tgt("max(github_api_rate_remaining)", "exporter"), tgt("max(github_notify_github_rate_remaining)", "notify", "B")], 16, y, 8, 7)
+          [tgt("max(github_api_rate_remaining)", "exporter"), tgt("max(github_notify_github_rate_remaining)", "notify", "B")], 18, y, 6, 7)
     y += 7
 
     # ---- exporter
@@ -257,7 +302,8 @@ def build(lang):
            props(secs, unit="s", decimals=1), props(errs, thresholds=level(GREEN, (1, ORANGE)), cell=colored)])
 
     return {"uid": f"github-notify-{lang}", "title": t("GitHub repositories", "Репозитории GitHub"),
-            "description": t("Stars, traffic, CI, releases and security of your GitHub repositories", "Звёзды, трафик, CI, релизы и безопасность ваших репозиториев GitHub")
+            "description": t("Stars, traffic, CI, releases and security of your GitHub repositories, and your activity on GitHub",
+                             "Звёзды, трафик, CI, релизы и безопасность ваших репозиториев GitHub, и ваша активность на GitHub")
             + ". https://github.com/play4cake/github-notify",
             "tags": ["github"], "timezone": "browser", "schemaVersion": 41, "editable": True, "time": {"from": "now-30d", "to": "now"}, "refresh": "5m",
             "graphTooltip": 1, "panels": panels,

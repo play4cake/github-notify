@@ -1,7 +1,7 @@
 {
   "uid": "github-notify-ru",
   "title": "Репозитории GitHub",
-  "description": "Звёзды, трафик, CI, релизы и безопасность ваших репозиториев GitHub. https://github.com/play4cake/github-notify",
+  "description": "Звёзды, трафик, CI, релизы и безопасность ваших репозиториев GitHub, и ваша активность на GitHub. https://github.com/play4cake/github-notify",
   "tags": [
     "github"
   ],
@@ -1564,7 +1564,7 @@
     {
       "id": 24,
       "type": "row",
-      "title": "Репозитории",
+      "title": "Активность и достижения",
       "collapsed": false,
       "panels": [],
       "gridPos": {
@@ -1576,6 +1576,808 @@
     },
     {
       "id": 25,
+      "type": "stat",
+      "title": "Влито PR 🟣",
+      "description": "Ваши влитые pull request'ы во всех репозиториях GitHub за всё время (поиск is:pr author:… is:merged)",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${datasource}"
+      },
+      "gridPos": {
+        "h": 4,
+        "w": 4,
+        "x": 0,
+        "y": 26
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${datasource}"
+          },
+          "expr": "max(github_user_pull_requests{state=\"merged\"})",
+          "legendFormat": "",
+          "refId": "A",
+          "range": true,
+          "instant": false
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "none",
+          "color": {
+            "mode": "thresholds"
+          },
+          "noValue": "—",
+          "decimals": 0,
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "#A352CC",
+                "value": null
+              }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "colorMode": "value",
+        "graphMode": "area",
+        "justifyMode": "center",
+        "textMode": "value",
+        "wideLayout": true,
+        "showPercentChange": false,
+        "orientation": "auto",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        }
+      }
+    },
+    {
+      "id": 26,
+      "type": "stat",
+      "title": "PR всего",
+      "description": "Открытые, влитые и закрытые",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${datasource}"
+      },
+      "gridPos": {
+        "h": 4,
+        "w": 3,
+        "x": 4,
+        "y": 26
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${datasource}"
+          },
+          "expr": "max(github_user_pull_requests{state=\"all\"})",
+          "legendFormat": "",
+          "refId": "A",
+          "range": false,
+          "instant": true
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "none",
+          "color": {
+            "mode": "thresholds"
+          },
+          "noValue": "—",
+          "decimals": 0,
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "#3274D9",
+                "value": null
+              }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "colorMode": "value",
+        "graphMode": "none",
+        "justifyMode": "center",
+        "textMode": "value",
+        "wideLayout": true,
+        "showPercentChange": false,
+        "orientation": "auto",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        }
+      }
+    },
+    {
+      "id": 27,
+      "type": "stat",
+      "title": "Issues создано",
+      "description": "",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${datasource}"
+      },
+      "gridPos": {
+        "h": 4,
+        "w": 3,
+        "x": 7,
+        "y": 26
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${datasource}"
+          },
+          "expr": "max(github_user_issues_opened)",
+          "legendFormat": "",
+          "refId": "A",
+          "range": false,
+          "instant": true
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "none",
+          "color": {
+            "mode": "thresholds"
+          },
+          "noValue": "—",
+          "decimals": 0,
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "#FF9830",
+                "value": null
+              }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "colorMode": "value",
+        "graphMode": "none",
+        "justifyMode": "center",
+        "textMode": "value",
+        "wideLayout": true,
+        "showPercentChange": false,
+        "orientation": "auto",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        }
+      }
+    },
+    {
+      "id": 28,
+      "type": "stat",
+      "title": "Вклад за год 🟩",
+      "description": "Как «N contributions in the last year» в профиле. Нужен токен: без него GitHub не отдаёт GraphQL",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${datasource}"
+      },
+      "gridPos": {
+        "h": 4,
+        "w": 4,
+        "x": 10,
+        "y": 26
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${datasource}"
+          },
+          "expr": "max(github_user_contributions_year)",
+          "legendFormat": "",
+          "refId": "A",
+          "range": true,
+          "instant": false
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "none",
+          "color": {
+            "mode": "thresholds"
+          },
+          "noValue": "—",
+          "decimals": 0,
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "#56A64B",
+                "value": null
+              }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "colorMode": "value",
+        "graphMode": "area",
+        "justifyMode": "center",
+        "textMode": "value",
+        "wideLayout": true,
+        "showPercentChange": false,
+        "orientation": "auto",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        }
+      }
+    },
+    {
+      "id": 29,
+      "type": "stat",
+      "title": "Pull Shark 🦈",
+      "description": "Достижение за влитые PR: x1 = 2, x2 = 16, x3 = 128, x4 = 1024",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${datasource}"
+      },
+      "gridPos": {
+        "h": 4,
+        "w": 3,
+        "x": 14,
+        "y": 26
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${datasource}"
+          },
+          "expr": "max(github_user_achievement_tier{achievement=\"pull_shark\"})",
+          "legendFormat": "",
+          "refId": "A",
+          "range": false,
+          "instant": true
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "none",
+          "color": {
+            "mode": "thresholds"
+          },
+          "noValue": "—",
+          "decimals": 0,
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "#8e8e8e",
+                "value": null
+              },
+              {
+                "color": "#3274D9",
+                "value": 1
+              },
+              {
+                "color": "#A352CC",
+                "value": 3
+              },
+              {
+                "color": "#F2CC0C",
+                "value": 4
+              }
+            ]
+          },
+          "mappings": [
+            {
+              "type": "value",
+              "options": {
+                "0": {
+                  "text": "ещё нет",
+                  "index": 0
+                },
+                "1": {
+                  "text": "x1",
+                  "index": 1
+                },
+                "2": {
+                  "text": "x2",
+                  "index": 2
+                },
+                "3": {
+                  "text": "x3",
+                  "index": 3
+                },
+                "4": {
+                  "text": "x4 (максимум)",
+                  "index": 4
+                }
+              }
+            }
+          ]
+        },
+        "overrides": []
+      },
+      "options": {
+        "colorMode": "background",
+        "graphMode": "none",
+        "justifyMode": "center",
+        "textMode": "value",
+        "wideLayout": true,
+        "showPercentChange": false,
+        "orientation": "auto",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        }
+      }
+    },
+    {
+      "id": 30,
+      "type": "stat",
+      "title": "До следующего уровня",
+      "description": "Сколько ещё влитых PR нужно до следующего уровня Pull Shark",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${datasource}"
+      },
+      "gridPos": {
+        "h": 4,
+        "w": 3,
+        "x": 17,
+        "y": 26
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${datasource}"
+          },
+          "expr": "max(github_user_achievement_next{achievement=\"pull_shark\"}) - max(github_user_pull_requests{state=\"merged\"})",
+          "legendFormat": "",
+          "refId": "A",
+          "range": false,
+          "instant": true
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "none",
+          "color": {
+            "mode": "thresholds"
+          },
+          "noValue": "всё взято",
+          "decimals": 0,
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "text",
+                "value": null
+              }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "colorMode": "value",
+        "graphMode": "none",
+        "justifyMode": "center",
+        "textMode": "value",
+        "wideLayout": true,
+        "showPercentChange": false,
+        "orientation": "auto",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        }
+      }
+    },
+    {
+      "id": 31,
+      "type": "stat",
+      "title": "Прогресс уровня",
+      "description": "",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${datasource}"
+      },
+      "gridPos": {
+        "h": 4,
+        "w": 4,
+        "x": 20,
+        "y": 26
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${datasource}"
+          },
+          "expr": "max(github_user_pull_requests{state=\"merged\"}) / max(github_user_achievement_next{achievement=\"pull_shark\"})",
+          "legendFormat": "",
+          "refId": "A",
+          "range": false,
+          "instant": true
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percentunit",
+          "color": {
+            "mode": "thresholds"
+          },
+          "noValue": "—",
+          "decimals": 0,
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "#3274D9",
+                "value": null
+              },
+              {
+                "color": "#A352CC",
+                "value": 0.5
+              },
+              {
+                "color": "#56A64B",
+                "value": 0.9
+              }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "colorMode": "background",
+        "graphMode": "none",
+        "justifyMode": "center",
+        "textMode": "value",
+        "wideLayout": true,
+        "showPercentChange": false,
+        "orientation": "auto",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        }
+      }
+    },
+    {
+      "id": 32,
+      "type": "timeseries",
+      "title": "PR: влитые и все",
+      "description": "Накопительно за всё время; пунктир - следующий уровень достижения",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${datasource}"
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 0,
+        "y": 30
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${datasource}"
+          },
+          "expr": "max(github_user_pull_requests{state=\"merged\"})",
+          "legendFormat": "влитые",
+          "refId": "A",
+          "range": true,
+          "instant": false
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${datasource}"
+          },
+          "expr": "max(github_user_pull_requests{state=\"all\"})",
+          "legendFormat": "все",
+          "refId": "B",
+          "range": true,
+          "instant": false
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${datasource}"
+          },
+          "expr": "max(github_user_achievement_next{achievement=\"pull_shark\"})",
+          "legendFormat": "цель Pull Shark",
+          "refId": "C",
+          "range": true,
+          "instant": false
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "none",
+          "decimals": 0,
+          "color": {
+            "mode": "palette-classic"
+          },
+          "custom": {
+            "drawStyle": "line",
+            "lineWidth": 2,
+            "fillOpacity": 18,
+            "gradientMode": "opacity",
+            "showPoints": "never",
+            "lineInterpolation": "smooth",
+            "spanNulls": true,
+            "axisSoftMin": 0,
+            "stacking": {
+              "mode": "none",
+              "group": "A"
+            },
+            "barAlignment": 0
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "влитые"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#A352CC"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "все"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#3274D9"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "цель Pull Shark"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#8e8e8e"
+                }
+              },
+              {
+                "id": "custom.lineStyle",
+                "value": {
+                  "fill": "dash",
+                  "dash": [
+                    10,
+                    10
+                  ]
+                }
+              },
+              {
+                "id": "custom.fillOpacity",
+                "value": 0
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true,
+          "calcs": []
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      }
+    },
+    {
+      "id": 33,
+      "type": "timeseries",
+      "title": "Вклад за 12 месяцев по видам",
+      "description": "Скользящее окно 12 месяцев: растёт с новой работой и падает, когда старая уходит за год",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${datasource}"
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 12,
+        "y": 30
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${datasource}"
+          },
+          "expr": "max by (kind) (github_user_contributions_year_kind)",
+          "legendFormat": "{{kind}}",
+          "refId": "A",
+          "range": true,
+          "instant": false
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "none",
+          "decimals": 0,
+          "color": {
+            "mode": "palette-classic"
+          },
+          "custom": {
+            "drawStyle": "line",
+            "lineWidth": 2,
+            "fillOpacity": 18,
+            "gradientMode": "opacity",
+            "showPoints": "never",
+            "lineInterpolation": "smooth",
+            "spanNulls": true,
+            "axisSoftMin": 0,
+            "stacking": {
+              "mode": "normal",
+              "group": "A"
+            },
+            "barAlignment": 0
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "commits"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "коммиты"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "pull_requests"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "PR"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "issues"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "issues"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "reviews"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "ревью"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "repositories"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "новые репозитории"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "private"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "приватный вклад"
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true,
+          "calcs": []
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      }
+    },
+    {
+      "id": 34,
+      "type": "row",
+      "title": "Репозитории",
+      "collapsed": false,
+      "panels": [],
+      "gridPos": {
+        "h": 1,
+        "w": 24,
+        "x": 0,
+        "y": 38
+      }
+    },
+    {
+      "id": 35,
       "type": "table",
       "title": "Все репозитории",
       "description": "",
@@ -1587,7 +2389,7 @@
         "h": 9,
         "w": 24,
         "x": 0,
-        "y": 26
+        "y": 39
       },
       "targets": [
         {
@@ -2033,7 +2835,7 @@
       ]
     },
     {
-      "id": 26,
+      "id": 36,
       "type": "row",
       "title": "CI и безопасность",
       "collapsed": false,
@@ -2042,11 +2844,11 @@
         "h": 1,
         "w": 24,
         "x": 0,
-        "y": 35
+        "y": 48
       }
     },
     {
-      "id": 27,
+      "id": 37,
       "type": "table",
       "title": "Последний запуск каждого workflow на основной ветке",
       "description": "",
@@ -2058,7 +2860,7 @@
         "h": 9,
         "w": 14,
         "x": 0,
-        "y": 36
+        "y": 49
       },
       "targets": [
         {
@@ -2232,7 +3034,7 @@
       ]
     },
     {
-      "id": 28,
+      "id": 38,
       "type": "timeseries",
       "title": "Запуски CI по результату, последние 50 в каждом репозитории",
       "description": "",
@@ -2244,7 +3046,7 @@
         "h": 9,
         "w": 10,
         "x": 14,
-        "y": 36
+        "y": 49
       },
       "targets": [
         {
@@ -2389,7 +3191,7 @@
       }
     },
     {
-      "id": 29,
+      "id": 39,
       "type": "bargauge",
       "title": "Алерты безопасности по репозиториям",
       "description": "",
@@ -2401,7 +3203,7 @@
         "h": 8,
         "w": 8,
         "x": 0,
-        "y": 45
+        "y": 58
       },
       "targets": [
         {
@@ -2460,7 +3262,7 @@
       }
     },
     {
-      "id": 30,
+      "id": 40,
       "type": "bargauge",
       "title": "Просмотры за 14 дней, топ-10",
       "description": "",
@@ -2472,7 +3274,7 @@
         "h": 8,
         "w": 8,
         "x": 8,
-        "y": 45
+        "y": 58
       },
       "targets": [
         {
@@ -2527,7 +3329,7 @@
       }
     },
     {
-      "id": 31,
+      "id": 41,
       "type": "bargauge",
       "title": "Клоны за 14 дней, топ-10",
       "description": "",
@@ -2539,7 +3341,7 @@
         "h": 8,
         "w": 8,
         "x": 16,
-        "y": 45
+        "y": 58
       },
       "targets": [
         {
@@ -2594,7 +3396,7 @@
       }
     },
     {
-      "id": 32,
+      "id": 42,
       "type": "row",
       "title": "Откуда приходят и что читают, 14 дней",
       "collapsed": false,
@@ -2603,11 +3405,11 @@
         "h": 1,
         "w": 24,
         "x": 0,
-        "y": 53
+        "y": 66
       }
     },
     {
-      "id": 33,
+      "id": 43,
       "type": "table",
       "title": "Источники переходов",
       "description": "",
@@ -2619,7 +3421,7 @@
         "h": 8,
         "w": 12,
         "x": 0,
-        "y": 54
+        "y": 67
       },
       "targets": [
         {
@@ -2725,7 +3527,7 @@
       ]
     },
     {
-      "id": 34,
+      "id": 44,
       "type": "table",
       "title": "Популярные страницы",
       "description": "",
@@ -2737,7 +3539,7 @@
         "h": 8,
         "w": 12,
         "x": 12,
-        "y": 54
+        "y": 67
       },
       "targets": [
         {
@@ -2843,7 +3645,7 @@
       ]
     },
     {
-      "id": 35,
+      "id": 45,
       "type": "row",
       "title": "Релизы",
       "collapsed": false,
@@ -2852,11 +3654,11 @@
         "h": 1,
         "w": 24,
         "x": 0,
-        "y": 62
+        "y": 75
       }
     },
     {
-      "id": 36,
+      "id": 46,
       "type": "table",
       "title": "Последний релиз каждого репозитория",
       "description": "",
@@ -2868,7 +3670,7 @@
         "h": 8,
         "w": 12,
         "x": 0,
-        "y": 63
+        "y": 76
       },
       "targets": [
         {
@@ -3047,7 +3849,7 @@
       ]
     },
     {
-      "id": 37,
+      "id": 47,
       "type": "table",
       "title": "Скачивания по файлам",
       "description": "",
@@ -3059,7 +3861,7 @@
         "h": 8,
         "w": 12,
         "x": 12,
-        "y": 63
+        "y": 76
       },
       "targets": [
         {
@@ -3179,7 +3981,7 @@
       ]
     },
     {
-      "id": 38,
+      "id": 48,
       "type": "row",
       "title": "Сообщения в Telegram (github-notify)",
       "collapsed": false,
@@ -3188,11 +3990,11 @@
         "h": 1,
         "w": 24,
         "x": 0,
-        "y": 71
+        "y": 84
       }
     },
     {
-      "id": 39,
+      "id": 49,
       "type": "stat",
       "title": "Сервис",
       "description": "Prometheus получает метрики, и последний опрос GitHub был недавно",
@@ -3204,7 +4006,7 @@
         "h": 4,
         "w": 3,
         "x": 0,
-        "y": 72
+        "y": 85
       },
       "targets": [
         {
@@ -3278,7 +4080,7 @@
       }
     },
     {
-      "id": 40,
+      "id": 50,
       "type": "stat",
       "title": "За сутки",
       "description": "",
@@ -3290,7 +4092,7 @@
         "h": 4,
         "w": 3,
         "x": 3,
-        "y": 72
+        "y": 85
       },
       "targets": [
         {
@@ -3343,7 +4145,7 @@
       }
     },
     {
-      "id": 41,
+      "id": 51,
       "type": "stat",
       "title": "В очереди",
       "description": "Telegram их ещё не принял, сервис повторит сам",
@@ -3355,7 +4157,7 @@
         "h": 4,
         "w": 3,
         "x": 6,
-        "y": 72
+        "y": 85
       },
       "targets": [
         {
@@ -3416,7 +4218,7 @@
       }
     },
     {
-      "id": 42,
+      "id": 52,
       "type": "stat",
       "title": "Лимит API",
       "description": "Осталось запросов из 5000 в час, у обоих сервисов один токен",
@@ -3428,7 +4230,7 @@
         "h": 4,
         "w": 3,
         "x": 9,
-        "y": 72
+        "y": 85
       },
       "targets": [
         {
@@ -3489,7 +4291,7 @@
       }
     },
     {
-      "id": 43,
+      "id": 53,
       "type": "stat",
       "title": "Отключено",
       "description": "Источники, на которые у токена нет прав. 1 это норма: личным уведомлениям нужен classic-токен",
@@ -3501,7 +4303,7 @@
         "h": 4,
         "w": 3,
         "x": 12,
-        "y": 72
+        "y": 85
       },
       "targets": [
         {
@@ -3558,7 +4360,7 @@
       }
     },
     {
-      "id": 44,
+      "id": 54,
       "type": "stat",
       "title": "Работает",
       "description": "",
@@ -3570,7 +4372,7 @@
         "h": 4,
         "w": 3,
         "x": 15,
-        "y": 72
+        "y": 85
       },
       "targets": [
         {
@@ -3623,7 +4425,7 @@
       }
     },
     {
-      "id": 45,
+      "id": 55,
       "type": "stat",
       "title": "Версия",
       "description": "",
@@ -3635,7 +4437,7 @@
         "h": 4,
         "w": 3,
         "x": 18,
-        "y": 72
+        "y": 85
       },
       "targets": [
         {
@@ -3688,7 +4490,7 @@
       }
     },
     {
-      "id": 46,
+      "id": 56,
       "type": "stat",
       "title": "В опросе",
       "description": "",
@@ -3700,7 +4502,7 @@
         "h": 4,
         "w": 3,
         "x": 21,
-        "y": 72
+        "y": 85
       },
       "targets": [
         {
@@ -3753,7 +4555,7 @@
       }
     },
     {
-      "id": 47,
+      "id": 57,
       "type": "timeseries",
       "title": "Что отправлено",
       "description": "",
@@ -3763,9 +4565,9 @@
       },
       "gridPos": {
         "h": 7,
-        "w": 8,
+        "w": 6,
         "x": 0,
-        "y": 76
+        "y": 89
       },
       "targets": [
         {
@@ -3820,7 +4622,171 @@
       }
     },
     {
-      "id": 48,
+      "id": 58,
+      "type": "timeseries",
+      "title": "Как ушли сообщения",
+      "description": "Ботом или через необязательный шлюз алертов (TV_URL). Опоздал: события, которые GitHub показал позже LATE_AFTER",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${datasource}"
+      },
+      "gridPos": {
+        "h": 7,
+        "w": 6,
+        "x": 6,
+        "y": 89
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${datasource}"
+          },
+          "expr": "sum(increase(github_notify_events_total{job=\"github-notify\", what=\"sent_direct\"}[$__interval]))",
+          "legendFormat": "ботом",
+          "refId": "A",
+          "range": true,
+          "instant": false,
+          "interval": "1h"
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${datasource}"
+          },
+          "expr": "sum(increase(github_notify_events_total{job=\"github-notify\", what=\"sent_gateway\"}[$__interval]))",
+          "legendFormat": "через шлюз",
+          "refId": "B",
+          "range": true,
+          "instant": false,
+          "interval": "1h"
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${datasource}"
+          },
+          "expr": "sum(increase(github_notify_events_total{job=\"github-notify\", what=\"sent_fallback\"}[$__interval]))",
+          "legendFormat": "мимо шлюза",
+          "refId": "C",
+          "range": true,
+          "instant": false,
+          "interval": "1h"
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${datasource}"
+          },
+          "expr": "sum(increase(github_notify_events_total{job=\"github-notify\", what=\"events_late\"}[$__interval]))",
+          "legendFormat": "GitHub опоздал",
+          "refId": "D",
+          "range": true,
+          "instant": false,
+          "interval": "1h"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "none",
+          "decimals": 0,
+          "color": {
+            "mode": "palette-classic"
+          },
+          "custom": {
+            "drawStyle": "bars",
+            "lineWidth": 1,
+            "fillOpacity": 80,
+            "gradientMode": "none",
+            "showPoints": "never",
+            "lineInterpolation": "linear",
+            "spanNulls": true,
+            "axisSoftMin": 0,
+            "stacking": {
+              "mode": "none",
+              "group": "A"
+            },
+            "barAlignment": 0
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "ботом"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#3274D9"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "через шлюз"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#56A64B"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "мимо шлюза"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#FF9830"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "GitHub опоздал"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#8e8e8e"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true,
+          "calcs": []
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      }
+    },
+    {
+      "id": 59,
       "type": "timeseries",
       "title": "Ошибки",
       "description": "",
@@ -3830,9 +4796,9 @@
       },
       "gridPos": {
         "h": 7,
-        "w": 8,
-        "x": 8,
-        "y": 76
+        "w": 6,
+        "x": 12,
+        "y": 89
       },
       "targets": [
         {
@@ -3957,7 +4923,7 @@
       }
     },
     {
-      "id": 49,
+      "id": 60,
       "type": "timeseries",
       "title": "Остаток запросов GitHub в часе",
       "description": "",
@@ -3967,9 +4933,9 @@
       },
       "gridPos": {
         "h": 7,
-        "w": 8,
-        "x": 16,
-        "y": 76
+        "w": 6,
+        "x": 18,
+        "y": 89
       },
       "targets": [
         {
@@ -4034,7 +5000,7 @@
       }
     },
     {
-      "id": 50,
+      "id": 61,
       "type": "row",
       "title": "Экспортер (github-exporter)",
       "collapsed": false,
@@ -4043,11 +5009,11 @@
         "h": 1,
         "w": 24,
         "x": 0,
-        "y": 83
+        "y": 96
       }
     },
     {
-      "id": 51,
+      "id": 62,
       "type": "stat",
       "title": "Экспортер",
       "description": "",
@@ -4059,7 +5025,7 @@
         "h": 8,
         "w": 4,
         "x": 0,
-        "y": 84
+        "y": 97
       },
       "targets": [
         {
@@ -4133,7 +5099,7 @@
       }
     },
     {
-      "id": 52,
+      "id": 63,
       "type": "table",
       "title": "Части сбора",
       "description": "",
@@ -4145,7 +5111,7 @@
         "h": 8,
         "w": 20,
         "x": 4,
-        "y": 84
+        "y": 97
       },
       "targets": [
         {

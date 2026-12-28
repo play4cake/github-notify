@@ -12,14 +12,15 @@ import time
 from collections import Counter, defaultdict
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
-from . import __version__
+from . import __version__, stats
 from .config import Config
 from .ghapi import GHError, GitHub, RateLimited
 from .logsetup import log
 from .quiet import Quiet
 
 # part -> how often to collect it, seconds
-PARTS = {"repos": 300, "pulls": 300, "ci": 300, "releases": 1800, "traffic": 3600, "alerts": 1800, "user": 600}
+PARTS = {"repos": 300, "pulls": 300, "ci": 300, "releases": 1800, "traffic": 3600, "alerts": 1800, "user": 600,
+         "activity": 1800}   # PRs and issues of the user (search, its own limit of 30 a minute) and contributions (GraphQL)
 
 META = {
     "github_repo_info": ("gauge", "Always 1, the labels describe the repository"),
@@ -52,6 +53,12 @@ META = {
     "github_user_followers": ("gauge", "Followers of the user"),
     "github_user_following": ("gauge", "Accounts the user follows"),
     "github_user_public_repos": ("gauge", "Public repositories of the user"),
+    "github_user_pull_requests": ("gauge", "Pull requests of the user in all repositories on GitHub: state=merged or all"),
+    "github_user_issues_opened": ("gauge", "Issues opened by the user in all repositories"),
+    "github_user_contributions_year": ("gauge", "Contributions in the last 12 months, as in the calendar of the profile"),
+    "github_user_contributions_year_kind": ("gauge", "Contributions in the last 12 months by kind: commits, pull_requests, issues, reviews, repositories, private"),
+    "github_user_achievement_tier": ("gauge", "The tier of the achievement reached (0..4), counted from the numbers"),
+    "github_user_achievement_next": ("gauge", "How many are needed for the next tier of the achievement (no metric = all tiers are taken)"),
     "github_exporter_up": ("gauge", "1 = the list of repositories was updated not long ago"),
     "github_exporter_info": ("gauge", "Version of the exporter"),
     "github_exporter_source_enabled": ("gauge", "0 = the part is off, the token has no rights for it"),
@@ -285,6 +292,27 @@ class Exporter(Quiet):
         if st != 200:
             raise GHError(f"user: HTTP {st}")
         return [(f"github_user_{k}", {}, d[k]) for k in names]
+
+    def c_activity(self) -> list:
+        """PRs and issues of the user (the GitHub search) and contributions of 12 months (GraphQL). Without GraphQL only the search."""
+        u = self.cfg.github_user
+        n = stats.totals(self.gh, u)
+        out = [("github_user_pull_requests", {"state": "merged"}, n["merged"]), ("github_user_pull_requests", {"state": "all"}, n["prs"]),
+               ("github_user_issues_opened", {}, n["issues"])]
+        got, goal = stats.tier(n["merged"])
+        A = {"achievement": "pull_shark"}
+        out.append(("github_user_achievement_tier", A, got))
+        if goal is not None:
+            out.append(("github_user_achievement_next", A, goal))
+        try:
+            c = stats.contributions(self.gh, u)
+        except (PermissionError, GHError) as e:      # the search is done, the part is useful without the contributions too
+            self.warn_once("contrib", f"contributions are not available: {e}")
+            return out
+        out.append(("github_user_contributions_year", {}, c["total"]))
+        out += [("github_user_contributions_year_kind", {"kind": k}, c[k]) for k in stats.KINDS]
+        self.recovered("contrib", "contributions")
+        return out
 
     # --- the loop
     def collect(self, part: str) -> None:

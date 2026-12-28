@@ -82,7 +82,7 @@ class State:
 
     def pending(self, limit: int = 100) -> list[tuple]:
         with self.lock:
-            return self.db.execute("SELECT id,text,label,url,silent,kind,attempts FROM outbox "
+            return self.db.execute("SELECT id,text,label,url,silent,kind,attempts,created FROM outbox "
                                    "ORDER BY id LIMIT ?", (limit,)).fetchall()
 
     def done(self, i: int) -> None:
