@@ -1,2 +1,2 @@
 """github-notify: Telegram messages about what happens in your GitHub repositories."""
-__version__ = "1.4.1"
+__version__ = "1.4.2"
