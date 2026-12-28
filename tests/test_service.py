@@ -29,6 +29,7 @@ class Base(unittest.TestCase):
         self.set_events([ev(1), ev(2)])
         self.gh.routes[f"/repos/{R1}/actions/runs"] = (200, {"workflow_runs": []}, {})
         self.gh.routes["/users/octocat/followers"] = (200, [], {})
+        self.gh.routes["/search/issues"] = (200, {"total_count": 0, "items": []}, {"X-RateLimit-Resource": "search"})   # the weekly summary
         self.cfg = Config(github_token="t", github_user="octocat", tg_token="T", tg_chat="1", tg_api=self.tg.url, github_api=self.gh.url,
                           host_label="my-host", watch_alerts=False, watch_notifications="off")
         self.make()

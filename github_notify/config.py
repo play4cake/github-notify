@@ -2,9 +2,31 @@
 from __future__ import annotations
 
 import os
+import re
 from dataclasses import dataclass, field
 
 from .texts import LANGS
+
+DAYS = ("mon", "tue", "wed", "thu", "fri", "sat", "sun")
+
+
+def _weekly(v: str | None) -> tuple[int, int, int] | None:
+    """WEEKLY_AT "sun 12:00" -> (day of the week 0..6, hour, minute); off or empty -> None."""
+    v = (v or "").strip().lower()
+    if v in ("", "off", "0", "no"):
+        return None
+    m = re.fullmatch(r"(mon|tue|wed|thu|fri|sat|sun)\s+(\d{1,2}):(\d{2})", v)
+    if not m or int(m.group(2)) > 23 or int(m.group(3)) > 59:
+        raise SystemExit(f"WEEKLY_AT: \"sun 12:00\" or off is needed, not {v!r}")
+    return DAYS.index(m.group(1)), int(m.group(2)), int(m.group(3))
+
+
+def _offset(v: str | None) -> int:
+    """WEEKLY_TZ "+02:00" -> the offset in seconds. An offset and not a zone name: the alpine image has no tzdata."""
+    m = re.fullmatch(r"([+-])(\d{1,2}):?(\d{2})?", (v or "+00:00").strip())
+    if not m or int(m.group(2)) > 14 or int(m.group(3) or 0) > 59:
+        raise SystemExit(f"WEEKLY_TZ: an offset like +02:00 is needed, not {v!r}")
+    return (1 if m.group(1) == "+" else -1) * (int(m.group(2)) * 3600 + int(m.group(3) or 0) * 60)
 
 
 def _bool(v: str | None, default: bool) -> bool:
@@ -38,6 +60,10 @@ class Config:
     tg_api: str = "https://api.telegram.org"
     host_label: str = ""
     ui_lang: str = "en"
+    # optional alert gateway: POST {TV_URL}/v1/send with the key TV_TOKEN; without them the bot above is used
+    tv_url: str = ""
+    tv_token: str = field(default="", repr=False)
+    tv_fallback: int = 600               # the gateway is down longer (s) -> the message goes to the bot directly
 
     poll_interval: int = 60
     repos_every: int = 600
@@ -52,6 +78,8 @@ class Config:
     notify_ci_success: bool = False
     max_per_pass: int = 15
     late_after: int = 1800               # older event (s) -> "late" line in the message; 0 = off
+    weekly_at: tuple | None = (6, 12, 0)  # weekly summary: (day 0=Monday..6=Sunday, hour, minute) or None
+    weekly_tz: int = 0                   # offset from UTC for WEEKLY_AT and the dates in the summary, seconds
     startup_message: bool = True
 
     data_dir: str = "/data"
@@ -105,6 +133,9 @@ class Config:
             tg_api=g("TG_API_URL", cls.tg_api).rstrip("/"),
             host_label=g("HOST_LABEL"),
             ui_lang=g("UI_LANG", "en").lower(),
+            tv_url=g("TV_URL").rstrip("/"),
+            tv_token=g("TV_TOKEN"),
+            tv_fallback=num("TV_FALLBACK_AFTER", 600, 0),
             poll_interval=num("POLL_INTERVAL", 60, 10),
             repos_every=num("REPOS_EVERY", 600, 30),
             followers_every=num("FOLLOWERS_EVERY", 600, 30),
@@ -117,6 +148,8 @@ class Config:
             notify_ci_success=_bool(g("NOTIFY_CI_SUCCESS"), False),
             max_per_pass=num("MAX_PER_PASS", 15, 2),
             late_after=num("LATE_AFTER", 1800, 0),
+            weekly_at=_weekly(g("WEEKLY_AT", "sun 12:00")),
+            weekly_tz=_offset(g("WEEKLY_TZ", "+00:00")),
             startup_message=_bool(g("STARTUP_MESSAGE"), True),
             data_dir=g("DATA_DIR", "/data"),
             log_max_mb=num("LOG_MAX_MB", 5, 1),
@@ -140,14 +173,24 @@ class Config:
                 raise SystemExit(f"{name}: one of {', '.join(allowed)}")
         return c
 
+    @property
+    def gateway_on(self) -> bool:
+        return bool(self.tv_url and self.tv_token)
+
     def problems(self, need_telegram: bool = True) -> list[str]:
         out = []
         if not self.github_user:
             out.append("GITHUB_USER is not set")
-        if need_telegram and not self.tg_token:
-            out.append("TG_BOT_TOKEN is not set")
-        if need_telegram and not self.tg_chat:
-            out.append("TG_CHAT_ID is not set")
+        if need_telegram and bool(self.tv_url) != bool(self.tv_token):
+            out.append("the gateway needs both TV_URL and TV_TOKEN")
+        if need_telegram and not self.gateway_on:
+            if not self.tg_token:
+                out.append("TG_BOT_TOKEN is not set")
+            if not self.tg_chat:
+                out.append("TG_CHAT_ID is not set")
+        elif need_telegram and bool(self.tg_token) != bool(self.tg_chat):
+            # with the gateway the bot is optional (then messages wait for the gateway), but half a bot is a mistake
+            out.append("the bot needs both TG_BOT_TOKEN and TG_CHAT_ID")
         if self.tg_thread and not self.tg_thread.isdigit():
             out.append("TG_THREAD_ID must be a number")
         return out

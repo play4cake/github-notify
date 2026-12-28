@@ -18,7 +18,10 @@ REPOS = [("tiny-server",   214,   4.1,   31,     6,     2,   1900,   820,     "G
          ("hello-world",    23,   0.3,    9,     1,     0,    160,     0,     "Shell"),
          ("dotfiles",       11,   0.1,    2,     0,     0,     60,     0,     "Shell")]
 KINDS = (("WatchEvent", 7), ("PushEvent", 4), ("IssueCommentEvent", 3), ("PullRequestEvent", 2), ("ForkEvent", 1), ("ci", 1))
-PARTS = {"repos": 300, "pulls": 300, "ci": 300, "releases": 1800, "traffic": 3600, "alerts": 1800, "user": 600}
+PARTS = {"repos": 300, "pulls": 300, "ci": 300, "releases": 1800, "traffic": 3600, "alerts": 1800, "user": 600, "activity": 1800}
+PULL_SHARK = (2, 16, 128, 1024)
+#           kind of contribution and its share
+CONTRIB = (("commits", 0.55), ("pull_requests", 0.2), ("issues", 0.03), ("reviews", 0.07), ("repositories", 0.05), ("private", 0.1))
 
 
 def wave(t, seed, days=7.0):
@@ -68,6 +71,14 @@ def exporter(t, now):
             for asset, share in (("linux-amd64.tar.gz", 0.6), ("windows-amd64.zip", 0.4)):
                 add("github_repo_release_downloads", int(down * share * (1 - left / 60)), tag=f"v1.{i + 2}.0", asset=f"{name}-{asset}")
     out += [("github_user_followers", {}, int(37 - left / 4)), ("github_exporter_up", {}, 1), ("github_api_rate_remaining", {}, int(4900 - t % 3600 / 3600 * 900))]
+    merged = int(95 - left * 0.8)
+    contrib = int(640 - left * 1.5 + 8 * wave(t, 7))
+    goal = next(n for n in PULL_SHARK if n > merged)
+    out += [("github_user_pull_requests", {"state": "merged"}, merged), ("github_user_pull_requests", {"state": "all"}, merged + 9),
+            ("github_user_issues_opened", {}, int(14 - left / 10)), ("github_user_contributions_year", {}, contrib),
+            ("github_user_achievement_tier", {"achievement": "pull_shark"}, sum(1 for n in PULL_SHARK if merged >= n)),
+            ("github_user_achievement_next", {"achievement": "pull_shark"}, goal)]
+    out += [("github_user_contributions_year_kind", {"kind": k}, int(contrib * share)) for k, share in CONTRIB]
     for part, every in PARTS.items():
         P = {"part": part}
         out += [("github_exporter_source_enabled", P, 1), ("github_exporter_part_last_success_timestamp_seconds", P, int(t - t % every % 600)),
@@ -77,11 +88,15 @@ def exporter(t, now):
 
 def notify(t, now):
     hours = (t - (now - DAYS * DAY)) / 3600
-    out = [("github_notify_up", {}, 1), ("github_notify_info", {"version": "1.0.0"}, 1), ("github_notify_outbox", {}, 0), ("github_notify_repos", {}, len(REPOS)),
+    out = [("github_notify_up", {}, 1), ("github_notify_info", {"version": "1.4.0"}, 1), ("github_notify_outbox", {}, 0), ("github_notify_repos", {}, len(REPOS)),
            ("github_notify_uptime_seconds", {}, int(hours * 3600)), ("github_notify_github_rate_remaining", {}, int(4890 - t % 3600 / 3600 * 900)),
            ("github_notify_source_disabled", {"source": "notifications"}, 1)]
     out += [("github_notify_sent_total", {"kind": k}, int(hours / 24 * n + 3 * wave(t, n, 1))) for k, n in KINDS]
     out += [("github_notify_events_total", {"what": w}, int(hours / 24 * n)) for w, n in (("gh_errors", 0.5), ("tg_errors", 0.2), ("pass_errors", 0))]
+    # delivery: through the optional gateway, by the bot when the gateway refused, and events that GitHub showed late
+    sent = sum(n for _, n in KINDS)
+    out += [("github_notify_events_total", {"what": w}, int(hours / 24 * n)) for w, n in
+            (("sent_gateway", sent - 1), ("sent_direct", 0), ("sent_fallback", 0.6), ("events_late", 0.4))]
     return out
 
 

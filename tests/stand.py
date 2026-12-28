@@ -37,6 +37,7 @@ gh.routes.update({
     f"/repos/{R}/secret-scanning/alerts": (200, [], {}),
     "/users/octocat": (200, {"followers": 5, "following": 1, "public_repos": 1}, {}),
     "/users/octocat/followers": (200, [], {}),
+    "/search/issues": (200, {"total_count": 3, "items": []}, {"X-RateLimit-Resource": "search"}),
 })
 
 

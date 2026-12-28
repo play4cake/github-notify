@@ -109,7 +109,41 @@ TEXTS = {
     "digest_text": ("One message and not a flood.", "Сжато в одно сообщение, чтобы не засыпать чат."),
     "late": ("Late: this happened {ago} ago, GitHub showed it only now",
              "Запоздало: событие было {ago} назад, GitHub показал его только сейчас"),
+    # the optional alert gateway
+    "bypassed": ("bypassed the gateway: it did not answer, the message waited {minutes}",
+                 "мимо шлюза: шлюз не отвечал, сообщение ждало {minutes}"),
+    "test_sent": ("sent to Telegram by the bot", "отправлено в Telegram ботом"),
+    "test_sent_gateway": ("sent through the alert gateway", "отправлено через шлюз алертов"),
+    "test_sent_fallback": ("sent by the bot: the gateway refused the key TV_TOKEN", "отправлено ботом: шлюз не принял ключ TV_TOKEN"),
+    "test_not_sent": ("not sent: {error}", "не отправлено: {error}"),
+    # the weekly summary
+    "w_title": ("GitHub this week", "GitHub за неделю"),
+    "w_merged": ("Your PRs merged: <b>{n}</b>", "Влито ваших PR: <b>{n}</b>"),
+    "w_opened": (" · opened {n}", " · открыто {n}"),
+    "w_prs_others": ("PRs from other people to your repositories: {n}", "PR от других в ваши репозитории: {n}"),
+    "w_issues": ("Issues: opened {opened} · closed {closed}", "Issues: открыто {opened} · закрыто {closed}"),
+    "w_stars": ("stars {n}", "звёзды {n}"),
+    "w_forks": ("forks {n}", "форки {n}"),
+    "w_followers": ("followers {n}", "подписчики {n}"),
+    "w_comments": ("Comments: {n}", "Комментарии: {n}"),
+    "w_comments_others": (" (from other people {n})", " (от других {n})"),
+    "w_reviews": (" · 👀 reviews {n}", " · 👀 ревью {n}"),
+    "w_pushes": ("Pushes: {n}", "Push: {n}"),
+    "w_releases": (" · 🏷 releases {n}", " · 🏷 релизы {n}"),
+    "w_ci_failed": ("Failed CI runs: {n}", "Упавших запусков CI: {n}"),
+    "w_ci_ok": ("CI: no failures", "CI: без падений"),
+    "w_contrib": ("Contributions this week: <b>{total}</b> (commits {commits} · PRs {prs} · issues {issues} · reviews {reviews})",
+                  "Вклад за неделю: <b>{total}</b> (коммиты {commits} · PR {prs} · issues {issues} · ревью {reviews})"),
+    "w_top": ("Most active: ", "Активнее всего: "),
+    "w_quiet": ("A quiet week: no data.", "Тихая неделя: данных нет."),
+    "w_total": ("Total:", "Всего:"),
+    "w_merged_total": ("PRs merged {n}", "влито PR {n}"),
+    "w_contrib_year": ("contributions in a year {n}", "вклад за год {n}"),
+    "w_shark": ("Pull Shark{tier}: {n}/{goal}, {left} to go", "Pull Shark{tier}: {n}/{goal} - ещё {left}"),
+    "b_profile_gh": ("Profile on GitHub", "Профиль на GitHub"),
 }
+
+MONTHS = ("Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec")
 
 PLURALS = {
     "commit": (("commit", "commits"), ("коммит", "коммита", "коммитов")),
@@ -141,3 +175,8 @@ def plural(n: int, word: str) -> str:
     if n % 10 in (2, 3, 4) and n % 100 not in (12, 13, 14):
         return f"{n} {forms[1]}"
     return f"{n} {forms[2]}"
+
+
+def day(tm) -> str:
+    """A short date from time.struct_time: "Dec 27" or "27.12"."""
+    return f"{MONTHS[tm.tm_mon - 1]} {tm.tm_mday}" if _lang == 0 else f"{tm.tm_mday:02}.{tm.tm_mon:02}"

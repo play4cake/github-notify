@@ -21,6 +21,7 @@
 | --- | --- |
 | [🔔 github-notify](#english) | [🔔 github-notify](#russian) |
 | [✨ What it tells you](#en-what-it-tells) | [✨ О чём пишет](#ru-what-it-tells) |
+| [📅 Weekly summary](#en-weekly) | [📅 Сводка за неделю](#ru-weekly) |
 | [📦 What you need](#en-what-you-need) | [📦 Что нужно](#ru-what-you-need) |
 | [🤖 1. Make a bot](#en-make-a-bot) | [🤖 1. Сделать бота](#ru-make-a-bot) |
 | [🔑 2. Make a token](#en-token) | [🔑 2. Сделать токен](#ru-token) |
@@ -65,12 +66,38 @@ It asks the GitHub API once a minute, so it needs no webhooks and no open ports.
 | 👤 👋 | new follower, somebody unfollowed you |
 | 🆕 🌍 👥 | new repository, it became public, access changed |
 | 🕓 | a line under the title: GitHub showed this event late, with how long ago it happened |
+| 📊 | once a week: a summary of your week on GitHub, see below |
 
 Your own actions come without sound, `github-actions[bot]` is ignored. Both can be changed. If a lot happens at once, you get 15 messages at most, the last one is a summary.
 
 The first start is quiet: old events are only remembered. If Telegram is down, messages wait in a queue on the disk.
 
 > GitHub shows public events with a delay, from seconds to a few minutes. Reactions to comments are not in the API events, so there are no messages about them.
+
+<a id="en-weekly"></a>
+## 📅 Weekly summary
+
+Once a week (`WEEKLY_AT`, by default Sunday 12:00 at `WEEKLY_TZ`, by default UTC) one message with sound comes:
+
+```
+📊 GitHub this week · Dec 20–Dec 27
+
+🟣 Your PRs merged: 28 · opened 30
+📥 PRs from other people to your repositories: 4
+🐞 Issues: opened 1 · closed 1
+⭐ stars +2 · 🍴 forks 0 · 👥 followers +1
+💬 Comments: 12 (from other people 3)
+⬆️ Pushes: 40 · 🏷 releases 2
+✅ CI: no failures
+🟩 Contributions this week: 95 (commits 50 · PRs 30 · issues 1 · reviews 0)
+🔥 Most active: tiny-server (21), weather-cli (14), dotfiles (9)
+
+Total: 🟣 PRs merged 78 · ⭐ 12 · 👥 3 · 🟩 contributions in a year 640
+🦈 Pull Shark x3: 78/128, 50 to go
+                                   [ Profile on GitHub ]
+```
+
+PRs and issues are counted by the GitHub search (in all repositories, not only yours), comments, pushes and releases by the events of your repositories, stars and followers by the difference with the snapshot of the last week, contributions through GraphQL (as in the calendar of your profile). What GitHub did not give is left out of the message, it is not shown as a zero. The first start only remembers the starting point. If the service was stopped at the time of the summary, the summary comes at the start, for the whole missed period. `WEEKLY_AT=off` turns it off. To see it now: `docker compose run --rm github-notify weekly-preview` (or `weekly-preview 30` for 30 days), nothing is sent.
 
 <a id="en-what-you-need"></a>
 ## 📦 What you need
@@ -125,7 +152,7 @@ In a minute the bot writes "github-notify started". Want to see the cards first?
 docker compose run --rm github-notify dry-run
 ```
 
-**Ready image.** Each release is also published to the GitHub Container Registry: `ghcr.io/play4cake/github-notify:<version>` (and `:latest`). No login is needed. To skip the build, pull it (`docker pull ghcr.io/play4cake/github-notify:1.0.0` or `podman pull …`) and use that name instead of the locally built `github-notify` image, in `compose.yaml` (`image:`, without `--build`) or in the commands below.
+**Ready image.** Each release is also published to the GitHub Container Registry: `ghcr.io/play4cake/github-notify:<version>` (and `:latest`). No login is needed. To skip the build, pull it (`docker pull ghcr.io/play4cake/github-notify:1.4.0` or `podman pull …`) and use that name instead of the locally built `github-notify` image, in `compose.yaml` (`image:`, without `--build`) or in the commands below.
 
 <a id="en-podman"></a>
 ## 🦭 Or with Podman
@@ -171,7 +198,7 @@ docker run --rm --env-file .env github-notify dry-run      # the cards, nothing 
 Metrics for Prometheus, optional. The same image, it never sees the token of the bot:
 
 ```sh
-docker run -d --name github-exporter --restart unless-stopped --env-file .env -e TG_BOT_TOKEN= -e TG_CHAT_ID= \
+docker run -d --name github-exporter --restart unless-stopped --env-file .env -e TG_BOT_TOKEN= -e TG_CHAT_ID= -e TV_TOKEN= \
   -p 127.0.0.1:9887:8080 \
   --read-only --cap-drop ALL --security-opt no-new-privileges --memory 128m --pids-limit 64 \
   --log-opt max-size=2m --log-opt max-file=3 \
@@ -191,7 +218,7 @@ podman run -d --name github-notify --restart unless-stopped --env-file .env \
   --health-cmd "python -m github_notify healthcheck" --health-interval 30s --health-timeout 10s \
   --health-retries 3 --health-start-period 60s \
   localhost/github-notify
-podman run -d --name github-exporter --restart unless-stopped --env-file .env -e TG_BOT_TOKEN= -e TG_CHAT_ID= \
+podman run -d --name github-exporter --restart unless-stopped --env-file .env -e TG_BOT_TOKEN= -e TG_CHAT_ID= -e TV_TOKEN= \
   -p 127.0.0.1:9887:8080 \
   --read-only --cap-drop ALL --security-opt no-new-privileges --memory 128m --pids-limit 64 \
   --health-cmd "python -m github_notify healthcheck" --health-interval 30s --health-timeout 10s \
@@ -204,7 +231,7 @@ Podman builds images in the OCI format, which has no health check, so it is give
 <a id="en-dashboard"></a>
 ## 📊 Dashboard for Grafana
 
-Stars, forks, traffic, CI, releases and security alerts of all your repositories. GitHub keeps views and clones only for 14 days, Prometheus keeps them as long as you want.
+Stars, forks, traffic, CI, releases and security alerts of all your repositories. GitHub keeps views and clones only for 14 days, Prometheus keeps them as long as you want. The row "Activity and achievements" shows your merged and all pull requests, issues and contributions in a year on all of GitHub (`github_user_pull_requests`, `github_user_issues_opened`, `github_user_contributions_year`) and the progress of the Pull Shark achievement (`github_user_achievement_tier`, `github_user_achievement_next`). The exporter counts them every 30 minutes; contributions need a token, without one only the search works.
 
 <p align="center"><img src="docs/dashboard-en.png" alt="Dashboard with GitHub repositories" width="100%"></p>
 
@@ -214,7 +241,7 @@ Stars, forks, traffic, CI, releases and security alerts of all your repositories
 2. Add the jobs from [scrape.yml](deploy/prometheus/scrape.yml) to `prometheus.yml`. Is Prometheus in a container? Put it in the same network and use `github-exporter:8080` and `github-notify:8080`.
 3. In Grafana: Dashboards → New → Import → [github-en.json](dashboards/github-en.json).
 
-Alert rules are in [alerts.yml](deploy/prometheus/alerts.yml), if you want them.
+Alert rules are in [alerts.yml](deploy/prometheus/alerts.yml), if you want them: a service is down, messages are stuck in the queue, a part of the exporter was not collected for 3 hours, CI of the main branch has been red for 2 hours, fewer than 300 requests to the GitHub API are left, a repository has open security alerts.
 
 <a id="en-settings"></a>
 ## ⚙️ Settings
@@ -236,8 +263,14 @@ They are in `.env`, with Podman in `/etc/github-notify.env`. After a change: `do
 | `NOTIFY_CI_SUCCESS` | `0` | `1` = also write when CI passes |
 | `MAX_PER_PASS` | `15` | more messages than this become one summary |
 | `LATE_AFTER` | `1800` | an event older than this many seconds gets the 🕓 late line, `0` = off |
+| `WEEKLY_AT` | `sun 12:00` | the weekly summary: a day (`mon`…`sun`) and a time, `off` = no summary |
+| `WEEKLY_TZ` | `+00:00` | the offset from UTC for `WEEKLY_AT` and the dates in the summary, like `+02:00` |
+| `TV_URL`, `TV_TOKEN` | | an optional alert gateway, see below |
+| `TV_FALLBACK_AFTER` | `600` | the gateway does not answer longer than this many seconds: the message goes to the bot directly |
 | `STARTUP_MESSAGE` | `1` | `0` = quiet start |
 | `LOG_LEVEL` | `INFO` | `DEBUG` shows every event |
+
+**An optional alert gateway.** If several of your services write to Telegram, they may send through one gateway of your own. With `TV_URL` and `TV_TOKEN` set, every message goes to `POST {TV_URL}/v1/send` with the header `Authorization: Bearer {TV_TOKEN}` and the JSON `{"service": "github-notify", "text": …, "level": "info" | "warn" | "crit", "silent": …, "ts": …, "reply_markup": …}`; the text is Telegram HTML without the signature, the gateway signs the message itself. Security alerts are `crit`, summaries and the start message are `info`, the rest is `warn`. The answers: `2xx` = sent; `400` or `413` = the message is dropped; `401` or `403` (the key is refused) = the bot sends it at once; no answer, `429` or `5xx` = the message waits in the queue, and after `TV_FALLBACK_AFTER` seconds the bot sends it with the note "⚠️ bypassed the gateway". With a gateway the bot is optional: without `TG_BOT_TOKEN` and `TG_CHAT_ID` messages wait for the gateway. Without `TV_*` nothing changes, the bot sends everything as before.
 
 <a id="en-commands"></a>
 ## 🛠️ Commands
@@ -245,6 +278,7 @@ They are in `.env`, with Podman in `/etc/github-notify.env`. After a change: `do
 ```sh
 docker compose run --rm github-notify send-test     # test message
 docker compose run --rm github-notify dry-run       # cards in the console
+docker compose run --rm github-notify weekly-preview    # the weekly summary in the console, nothing is sent
 docker compose logs -f github-notify
 curl -s http://127.0.0.1:9886/status                # what works and what is turned off
 ```
@@ -279,6 +313,7 @@ docker compose --profile metrics down -v               # remove with the data
 - 📦 **A push without the list of commits.** For a private repository the token needs Contents: read.
 - 🐢 **The event is on GitHub, but there is no message.** GitHub sometimes shows events a few minutes late.
 - 📉 **No views and clones on the dashboard.** The token needs Administration: read.
+- 📅 **No weekly summary.** The start itself only sets the starting point, the first summary comes at the next `WEEKLY_AT`. `weekly-preview` shows what it would say now.
 
 Found a bug? Open an [issue](https://github.com/play4cake/github-notify/issues), but remove tokens and private names from the logs.
 
@@ -319,12 +354,38 @@ Found a bug? Open an [issue](https://github.com/play4cake/github-notify/issues),
 | 👤 👋 | новый подписчик, кто-то отписался |
 | 🆕 🌍 👥 | новый репозиторий, он стал публичным, изменён доступ |
 | 🕓 | строка под заголовком: GitHub показал событие с опозданием, и сколько времени прошло |
+| 📊 | раз в неделю: сводка вашей недели на GitHub, см. ниже |
 
 Ваши собственные действия приходят без звука, `github-actions[bot]` пропускается. И то и другое можно поменять. Если событий сразу много, придёт не больше 15 сообщений, последнее будет сводкой.
 
 Первый запуск тихий: старые события только запоминаются. Если Telegram недоступен, сообщения ждут в очереди на диске.
 
 > GitHub отдаёт публичные события с задержкой, от секунд до нескольких минут. Реакций на комментарии в событиях API нет, поэтому о них сообщений не будет.
+
+<a id="ru-weekly"></a>
+## 📅 Сводка за неделю
+
+Раз в неделю (`WEEKLY_AT`, по умолчанию воскресенье 12:00 по `WEEKLY_TZ`, по умолчанию UTC) приходит одно сообщение со звуком:
+
+```
+📊 GitHub за неделю · 20.12–27.12
+
+🟣 Влито ваших PR: 28 · открыто 30
+📥 PR от других в ваши репозитории: 4
+🐞 Issues: открыто 1 · закрыто 1
+⭐ звёзды +2 · 🍴 форки 0 · 👥 подписчики +1
+💬 Комментарии: 12 (от других 3)
+⬆️ Push: 40 · 🏷 релизы 2
+✅ CI: без падений
+🟩 Вклад за неделю: 95 (коммиты 50 · PR 30 · issues 1 · ревью 0)
+🔥 Активнее всего: tiny-server (21), weather-cli (14), dotfiles (9)
+
+Всего: 🟣 влито PR 78 · ⭐ 12 · 👥 3 · 🟩 вклад за год 640
+🦈 Pull Shark x3: 78/128 - ещё 50
+                                   [ Профиль на GitHub ]
+```
+
+PR и issues считает поиск GitHub (во всех репозиториях, не только ваших), комментарии, push и релизы — события ваших репозиториев, звёзды и подписчиков — разница со снимком прошлой недели, вклад — GraphQL (как календарь в профиле). Чего GitHub не отдал, того в сообщении нет, нулём оно не показывается. Первый запуск только запоминает точку отсчёта. Если в момент сводки сервис стоял, она придёт при запуске, за весь пропущенный период. `WEEKLY_AT=off` выключает сводку. Посмотреть сейчас: `docker compose run --rm github-notify weekly-preview` (или `weekly-preview 30` за 30 дней), ничего не отправляется.
 
 <a id="ru-what-you-need"></a>
 ## 📦 Что нужно
@@ -379,7 +440,7 @@ docker compose up -d --build
 docker compose run --rm github-notify dry-run
 ```
 
-**Готовый образ.** Каждый релиз публикуется и в GitHub Container Registry: `ghcr.io/play4cake/github-notify:<версия>` (и `:latest`). Входить в реестр не нужно. Чтобы не собирать образ, скачайте его (`docker pull ghcr.io/play4cake/github-notify:1.0.0` или `podman pull …`) и подставьте это имя вместо собранного локально `github-notify` — в `compose.yaml` (`image:`, без `--build`) или в командах ниже.
+**Готовый образ.** Каждый релиз публикуется и в GitHub Container Registry: `ghcr.io/play4cake/github-notify:<версия>` (и `:latest`). Входить в реестр не нужно. Чтобы не собирать образ, скачайте его (`docker pull ghcr.io/play4cake/github-notify:1.4.0` или `podman pull …`) и подставьте это имя вместо собранного локально `github-notify` — в `compose.yaml` (`image:`, без `--build`) или в командах ниже.
 
 <a id="ru-podman"></a>
 ## 🦭 Или с Podman
@@ -425,7 +486,7 @@ docker run --rm --env-file .env github-notify dry-run      # карточки, �
 Метрики для Prometheus, по желанию. Тот же образ, токен бота он не видит:
 
 ```sh
-docker run -d --name github-exporter --restart unless-stopped --env-file .env -e TG_BOT_TOKEN= -e TG_CHAT_ID= \
+docker run -d --name github-exporter --restart unless-stopped --env-file .env -e TG_BOT_TOKEN= -e TG_CHAT_ID= -e TV_TOKEN= \
   -p 127.0.0.1:9887:8080 \
   --read-only --cap-drop ALL --security-opt no-new-privileges --memory 128m --pids-limit 64 \
   --log-opt max-size=2m --log-opt max-file=3 \
@@ -445,7 +506,7 @@ podman run -d --name github-notify --restart unless-stopped --env-file .env \
   --health-cmd "python -m github_notify healthcheck" --health-interval 30s --health-timeout 10s \
   --health-retries 3 --health-start-period 60s \
   localhost/github-notify
-podman run -d --name github-exporter --restart unless-stopped --env-file .env -e TG_BOT_TOKEN= -e TG_CHAT_ID= \
+podman run -d --name github-exporter --restart unless-stopped --env-file .env -e TG_BOT_TOKEN= -e TG_CHAT_ID= -e TV_TOKEN= \
   -p 127.0.0.1:9887:8080 \
   --read-only --cap-drop ALL --security-opt no-new-privileges --memory 128m --pids-limit 64 \
   --health-cmd "python -m github_notify healthcheck" --health-interval 30s --health-timeout 10s \
@@ -458,7 +519,7 @@ Podman собирает образы в формате OCI, где нет про
 <a id="ru-dashboard"></a>
 ## 📊 Дашборд для Grafana
 
-Звёзды, форки, трафик, CI, релизы и алерты безопасности всех ваших репозиториев. GitHub хранит просмотры и клоны только 14 дней, а Prometheus столько, сколько вы захотите.
+Звёзды, форки, трафик, CI, релизы и алерты безопасности всех ваших репозиториев. GitHub хранит просмотры и клоны только 14 дней, а Prometheus столько, сколько вы захотите. Ряд «Активность и достижения» показывает ваши влитые и все pull request'ы, issues и вклад за год по всему GitHub (`github_user_pull_requests`, `github_user_issues_opened`, `github_user_contributions_year`) и прогресс достижения Pull Shark (`github_user_achievement_tier`, `github_user_achievement_next`). Экспортер считает их раз в 30 минут; для вклада нужен токен, без него работает только поиск.
 
 <p align="center"><img src="docs/dashboard-ru.png" alt="Дашборд с репозиториями GitHub" width="100%"></p>
 
@@ -468,7 +529,7 @@ Podman собирает образы в формате OCI, где нет про
 2. Добавьте задания из [scrape.yml](deploy/prometheus/scrape.yml) в `prometheus.yml`. Prometheus в контейнере? Подключите его к той же сети и укажите `github-exporter:8080` и `github-notify:8080`.
 3. В Grafana: Dashboards → New → Import → [github-ru.json](dashboards/github-ru.json).
 
-Правила алертов лежат в [alerts.yml](deploy/prometheus/alerts.yml), если они вам нужны.
+Правила алертов лежат в [alerts.yml](deploy/prometheus/alerts.yml), если они вам нужны: сервис не работает, сообщения застряли в очереди, часть экспортера не собиралась 3 часа, CI основной ветки красный 2 часа, лимит GitHub API меньше 300 запросов, в репозитории открыты алерты безопасности.
 
 <a id="ru-settings"></a>
 ## ⚙️ Настройки
@@ -490,8 +551,14 @@ Podman собирает образы в формате OCI, где нет про
 | `NOTIFY_CI_SUCCESS` | `0` | `1` = писать и об успешном CI |
 | `MAX_PER_PASS` | `15` | если сообщений больше, лишние станут одной сводкой |
 | `LATE_AFTER` | `1800` | событию больше стольких секунд — строка 🕓 «Запоздало», `0` = выключить |
+| `WEEKLY_AT` | `sun 12:00` | сводка за неделю: день (`mon`…`sun`) и время, `off` = не присылать |
+| `WEEKLY_TZ` | `+00:00` | смещение от UTC для `WEEKLY_AT` и дат в сводке, например `+03:00` |
+| `TV_URL`, `TV_TOKEN` | | необязательный шлюз алертов, см. ниже |
+| `TV_FALLBACK_AFTER` | `600` | шлюз не отвечает дольше стольких секунд — сообщение уходит напрямую ботом |
 | `STARTUP_MESSAGE` | `1` | `0` = не писать о запуске |
 | `LOG_LEVEL` | `INFO` | `DEBUG` показывает каждое событие |
+
+**Необязательный шлюз алертов.** Если в Telegram пишут несколько ваших сервисов, они могут слать через один свой шлюз. Когда заданы `TV_URL` и `TV_TOKEN`, каждое сообщение уходит `POST {TV_URL}/v1/send` с заголовком `Authorization: Bearer {TV_TOKEN}` и JSON `{"service": "github-notify", "text": …, "level": "info" | "warn" | "crit", "silent": …, "ts": …, "reply_markup": …}`; текст — Telegram HTML без подписи, подпись ставит шлюз. Алерты безопасности — `crit`, сводки и сообщение о запуске — `info`, остальное — `warn`. Ответы: `2xx` — отправлено; `400` или `413` — сообщение выбрасывается; `401` или `403` (ключ не принят) — его сразу отправляет бот; нет ответа, `429` или `5xx` — сообщение ждёт в очереди, а через `TV_FALLBACK_AFTER` секунд его отправляет бот с пометкой «⚠️ мимо шлюза». Со шлюзом бот не обязателен: без `TG_BOT_TOKEN` и `TG_CHAT_ID` сообщения ждут шлюз. Без `TV_*` ничего не меняется, всё отправляет бот, как раньше.
 
 <a id="ru-commands"></a>
 ## 🛠️ Команды
@@ -499,6 +566,7 @@ Podman собирает образы в формате OCI, где нет про
 ```sh
 docker compose run --rm github-notify send-test     # тестовое сообщение
 docker compose run --rm github-notify dry-run       # карточки в консоли
+docker compose run --rm github-notify weekly-preview    # сводка за неделю в консоли, ничего не отправляется
 docker compose logs -f github-notify
 curl -s http://127.0.0.1:9886/status                # что работает и что отключено
 ```
@@ -533,6 +601,7 @@ docker compose --profile metrics down -v               # удалить вмес
 - 📦 **Push без списка коммитов.** Для приватного репозитория токену нужно право Contents: read.
 - 🐢 **На GitHub событие есть, а сообщения нет.** GitHub иногда отдаёт события на несколько минут позже.
 - 📉 **На дашборде нет просмотров и клонов.** Токену нужно право Administration: read.
+- 📅 **Нет сводки за неделю.** Запуск только задаёт точку отсчёта, первая сводка придёт в ближайшее `WEEKLY_AT`. `weekly-preview` покажет, что в ней было бы сейчас.
 
 Нашли ошибку? Откройте [issue](https://github.com/play4cake/github-notify/issues), но уберите из логов токены и личные имена.
 

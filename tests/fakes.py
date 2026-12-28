@@ -43,10 +43,27 @@ class GHHandler(BaseHTTPRequestHandler):
         self.end_headers()
         self.wfile.write(raw)
 
+    def do_POST(self):                             # GraphQL
+        f = self.server.fake
+        body = json.loads(self.rfile.read(int(self.headers.get("Content-Length") or 0)) or b"{}")
+        f.posts.append((self.path, body))
+        route = f.routes.get(self.path)
+        code, resp, hd = (route(body) if callable(route) else route) if route else (404, {"message": "Not Found"}, {})
+        raw = json.dumps(resp).encode()
+        self.send_response(code)
+        self.send_header("X-RateLimit-Resource", "graphql")
+        self.send_header("X-RateLimit-Remaining", "4000")
+        for k, v in hd.items():
+            self.send_header(k, v)
+        self.send_header("Content-Length", str(len(raw)))
+        self.end_headers()
+        self.wfile.write(raw)
+
 
 class FakeGH(Fake):
     def __init__(self, *where):
         self.routes, self.etags, self.calls, self.queries, self.remaining = {}, {}, [], [], 4999
+        self.posts = []
         super().__init__(GHHandler, *where)
 
 
@@ -57,6 +74,7 @@ class TGHandler(BaseHTTPRequestHandler):
         f = self.server.fake
         body = json.loads(self.rfile.read(int(self.headers["Content-Length"])))
         f.requests.append((self.path, body))
+        f.headers.append(dict(self.headers))       # the gateway: the header Authorization
         code, resp = f.script.pop(0) if f.script else (200, {"ok": True})
         raw = json.dumps(resp).encode()
         self.send_response(code)
@@ -68,6 +86,7 @@ class TGHandler(BaseHTTPRequestHandler):
 class FakeTG(Fake):
     def __init__(self, *where):
         self.requests, self.script = [], []     # script: answers to give, (code, json)
+        self.headers = []
         super().__init__(TGHandler, *where)
 
     @property
