@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.4.2
+
+- Published images carry a signed build provenance attestation; the README shows how to check it.
+- Invisible characters are removed from texts with a translate table instead of a regular expression (same result).
+
 ## 1.4.1
 
 - **A quick stop.** `docker stop` (SIGTERM) or Ctrl+C now ends `run` and `exporter` in about a second with exit code 0, even while a request to GitHub, Telegram or the gateway is waiting for an answer. Before, the stop flag was seen only between repositories, so a stop during a request could outlast the stop timeout and end with SIGKILL. A dropped request breaks nothing: the state is written only after an answer, and a message that was not sent stays in the queue.

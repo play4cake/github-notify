@@ -152,7 +152,9 @@ In a minute the bot writes "github-notify started". Want to see the cards first?
 docker compose run --rm github-notify dry-run
 ```
 
-**Ready image.** Each release is also published to the GitHub Container Registry: `ghcr.io/play4cake/github-notify:<version>` (and `:latest`). No login is needed. To skip the build, pull it (`docker pull ghcr.io/play4cake/github-notify:1.4.1` or `podman pull …`) and use that name instead of the locally built `github-notify` image, in `compose.yaml` (`image:`, without `--build`) or in the commands below.
+**Ready image.** Each release is also published to the GitHub Container Registry: `ghcr.io/play4cake/github-notify:<version>` (and `:latest`). No login is needed. To skip the build, pull it (`docker pull ghcr.io/play4cake/github-notify:1.4.2` or `podman pull …`) and use that name instead of the locally built `github-notify` image, in `compose.yaml` (`image:`, without `--build`) or in the commands below.
+
+**Signed image.** Since 1.4.2 every published image carries a signed build provenance attestation (SLSA): it proves that the image was built by this repository's release workflow from the tagged commit. To check it, run `gh attestation verify oci://ghcr.io/play4cake/github-notify:1.4.2 --repo play4cake/github-notify` (GitHub CLI; the image digest is checked against the attestation).
 
 <a id="en-podman"></a>
 ## 🦭 Or with Podman
@@ -440,7 +442,9 @@ docker compose up -d --build
 docker compose run --rm github-notify dry-run
 ```
 
-**Готовый образ.** Каждый релиз публикуется и в GitHub Container Registry: `ghcr.io/play4cake/github-notify:<версия>` (и `:latest`). Входить в реестр не нужно. Чтобы не собирать образ, скачайте его (`docker pull ghcr.io/play4cake/github-notify:1.4.1` или `podman pull …`) и подставьте это имя вместо собранного локально `github-notify` — в `compose.yaml` (`image:`, без `--build`) или в командах ниже.
+**Готовый образ.** Каждый релиз публикуется и в GitHub Container Registry: `ghcr.io/play4cake/github-notify:<версия>` (и `:latest`). Входить в реестр не нужно. Чтобы не собирать образ, скачайте его (`docker pull ghcr.io/play4cake/github-notify:1.4.2` или `podman pull …`) и подставьте это имя вместо собранного локально `github-notify` — в `compose.yaml` (`image:`, без `--build`) или в командах ниже.
+
+**Подпись образа.** Начиная с 1.4.2 у каждого опубликованного образа есть подписанная аттестация происхождения сборки (SLSA): она подтверждает, что образ собран процессом релиза этого репозитория из коммита с тегом. Проверка: `gh attestation verify oci://ghcr.io/play4cake/github-notify:1.4.2 --repo play4cake/github-notify` (GitHub CLI; дайджест образа сверяется с аттестацией).
 
 <a id="ru-podman"></a>
 ## 🦭 Или с Podman
