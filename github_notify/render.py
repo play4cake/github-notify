@@ -28,11 +28,14 @@ class Msg:
         self.label = self.label or t("open")
 
 
-INVISIBLE = re.compile("[\x00-\x08\x0b-\x1f\x7f-\x9f\u202a-\u202e\u2066-\u2069]")      # control characters, changes of the direction of text
+# Control characters (except \t and \n) and changes of the direction of text, removed with str.translate:
+# a table of code points instead of a regex with character ranges (CodeQL py/overly-large-range).
+INVISIBLE = dict.fromkeys([*range(0x00, 0x09), *range(0x0b, 0x20), *range(0x7f, 0xa0),
+                           *range(0x202a, 0x202f), *range(0x2066, 0x206a)])
 
 
 def plain(s) -> str:
-    return html.escape(INVISIBLE.sub("", str(s if s is not None else "")), quote=False)
+    return html.escape(str(s if s is not None else "").translate(INVISIBLE), quote=False)
 
 
 def esc(s) -> str:
