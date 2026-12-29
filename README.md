@@ -3,14 +3,14 @@
 <p align="center"><a href="#english">🇬🇧 English</a> · <a href="#russian">🇷🇺 Русский</a></p>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/GitHub-events-181717?logo=github&logoColor=white" alt="GitHub">
-  <img src="https://img.shields.io/badge/Telegram-messages-26A5E4?logo=telegram&logoColor=white" alt="Telegram">
-  <img src="https://img.shields.io/badge/Docker-ready-2496ED?logo=docker&logoColor=white" alt="Docker">
-  <img src="https://img.shields.io/badge/Podman-ready-892CA0?logo=podman&logoColor=white" alt="Podman">
-  <img src="https://img.shields.io/badge/Prometheus-exporter-E6522C?logo=prometheus&logoColor=white" alt="Prometheus">
-  <img src="https://img.shields.io/badge/Grafana-dashboard-F46800?logo=grafana&logoColor=white" alt="Grafana">
-  <img src="https://img.shields.io/badge/Python-no_dependencies-3776AB?logo=python&logoColor=white" alt="Python">
-  <img src="https://img.shields.io/badge/license-MIT-lightgrey" alt="MIT">
+  <a href="https://github.com/play4cake/github-notify/releases"><img src="https://img.shields.io/github/v/release/play4cake/github-notify?style=flat-square&amp;color=7cc4ff&amp;labelColor=231b4a" alt="Release"></a>
+  <a href="https://github.com/play4cake/github-notify/actions/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/play4cake/github-notify/ci.yml?branch=main&amp;label=CI&amp;style=flat-square&amp;labelColor=231b4a" alt="CI"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/github/license/play4cake/github-notify?style=flat-square&amp;color=a99be0&amp;labelColor=231b4a" alt="License: MIT"></a>
+  <img src="docs/badges/github.svg" alt="GitHub events">
+  <img src="docs/badges/telegram.svg" alt="Telegram messages">
+  <img src="docs/badges/prometheus.svg" alt="Prometheus metrics">
+  <img src="docs/badges/grafana.svg" alt="Grafana dashboards">
+  <a href="https://github.com/play4cake/github-notify/pkgs/container/github-notify"><img src="docs/badges/container-image.svg" alt="Container image: Docker, Podman"></a>
 </p>
 
 <a id="contents"></a>
@@ -46,6 +46,14 @@ Somebody starred your project, opened an issue or sent a pull request, and the e
 
 It asks the GitHub API once a minute, so it needs no webhooks and no open ports. New repositories are picked up by themselves. There is also an exporter for **Prometheus** and a dashboard for **Grafana**, you can skip them.
 
+| | |
+|---|---|
+| 🔔 **Messages** | stars, forks, issues, pull requests, reviews, comments, pushes, releases, CI, security alerts, followers |
+| 📅 **Weekly summary** | merged PRs, issues, stars, comments, CI, contributions and Pull Shark progress in one message |
+| 📊 **Metrics** | a Prometheus exporter, Grafana dashboards in English and Russian, example alert rules |
+| 📦 **Runs as** | a container for Docker or Podman; Python with no dependencies, no open ports to the outside |
+| 🔑 **Needs** | a Telegram bot and a GitHub token that can only read |
+
 <p align="center"><img src="docs/example-en.png" alt="Example messages" width="70%"></p>
 
 <a id="en-what-it-tells"></a>
@@ -72,12 +80,20 @@ Your own actions come without sound, `github-actions[bot]` is ignored. Both can 
 
 The first start is quiet: old events are only remembered. If Telegram is down, messages wait in a queue on the disk.
 
+<p align="center"><img src="docs/messages-events-en.png" alt="Telegram chat: a new issue with a quote, a push with three commits, a star that GitHub showed a day late, a secret found in a repository, each with a button" width="75%"><br><sub>A new issue, your own push without sound (🔕), a late star, a leaked key. Example data.</sub></p>
+
+<p align="center"><img src="docs/how-it-works.png" alt="How it works: github-notify polls the GitHub API every 60 seconds, makes cards, keeps them in a queue in SQLite and sends them to Telegram or to an optional gateway; github-exporter gives metrics to Prometheus and Grafana" width="100%"></p>
+
 > GitHub shows public events with a delay, from seconds to a few minutes. Reactions to comments are not in the API events, so there are no messages about them.
 
 <a id="en-weekly"></a>
 ## 📅 Weekly summary
 
 Once a week (`WEEKLY_AT`, by default Sunday 12:00 at `WEEKLY_TZ`, by default UTC) one message with sound comes:
+
+<p align="center"><img src="docs/weekly-en.png" alt="Telegram message: the weekly summary with merged PRs, issues, stars, comments, pushes, CI, contributions, totals and Pull Shark progress" width="70%"><br><sub>The weekly summary. Example data.</sub></p>
+
+<details><summary>The same as text</summary>
 
 ```
 📊 GitHub this week · Dec 20–Dec 27
@@ -96,6 +112,8 @@ Total: 🟣 PRs merged 78 · ⭐ 12 · 👥 3 · 🟩 contributions in a year 64
 🦈 Pull Shark x3: 78/128, 50 to go
                                    [ Profile on GitHub ]
 ```
+
+</details>
 
 PRs and issues are counted by the GitHub search (in all repositories, not only yours), comments, pushes and releases by the events of your repositories, stars and followers by the difference with the snapshot of the last week, contributions through GraphQL (as in the calendar of your profile). What GitHub did not give is left out of the message, it is not shown as a zero. The first start only remembers the starting point. If the service was stopped at the time of the summary, the summary comes at the start, for the whole missed period. `WEEKLY_AT=off` turns it off. To see it now: `docker compose run --rm github-notify weekly-preview` (or `weekly-preview 30` for 30 days), nothing is sent.
 
@@ -151,6 +169,8 @@ In a minute the bot writes "github-notify started". Want to see the cards first?
 ```sh
 docker compose run --rm github-notify dry-run
 ```
+
+<p align="center"><img src="docs/terminal-start.svg" alt="Animated terminal: dry-run prints a card of a pull request, docker compose starts the service, the log of the first start" width="90%"><br><sub><code>dry-run</code>, then the first start: old events are only remembered. Example data. A still frame: <a href="docs/terminal-start.png">terminal-start.png</a>.</sub></p>
 
 **Ready image.** Each release is also published to the GitHub Container Registry: `ghcr.io/play4cake/github-notify:<version>` (and `:latest`). No login is needed. To skip the build, pull it (`docker pull ghcr.io/play4cake/github-notify:1.4.2` or `podman pull …`) and use that name instead of the locally built `github-notify` image, in `compose.yaml` (`image:`, without `--build`) or in the commands below.
 
@@ -287,6 +307,8 @@ curl -s http://127.0.0.1:9886/status                # what works and what is tur
 
 With Podman: `podman exec github-notify python -m github_notify send-test`, `journalctl -u github-notify -f`.
 
+<p align="center"><img src="docs/terminal-metrics.png" alt="Terminal: /status of github-notify with a source that is turned off, and metrics of one repository from github-exporter" width="90%"><br><sub><code>/status</code> of the notifier and a part of the metrics of the exporter. Example data.</sub></p>
+
 <a id="en-safety"></a>
 ## 🔒 Safety
 
@@ -336,6 +358,14 @@ Found a bug? Open an [issue](https://github.com/play4cake/github-notify/issues),
 
 Раз в минуту он опрашивает GitHub API, поэтому вебхуки и открытые порты не нужны. Новые репозитории он подхватывает сам. Ещё есть экспортер для **Prometheus** и дашборд для **Grafana**, их можно не ставить.
 
+| | |
+|---|---|
+| 🔔 **Сообщения** | звёзды, форки, issues, pull request, ревью, комментарии, push, релизы, CI, алерты безопасности, подписчики |
+| 📅 **Сводка за неделю** | влитые PR, issues, звёзды, комментарии, CI, вклад и прогресс Pull Shark одним сообщением |
+| 📊 **Метрики** | экспортер для Prometheus, дашборды Grafana на русском и английском, примеры правил алертов |
+| 📦 **Работает как** | контейнер для Docker или Podman; Python без зависимостей, наружу портов не открывает |
+| 🔑 **Нужны** | бот в Telegram и токен GitHub, который умеет только читать |
+
 <p align="center"><img src="docs/example-ru.png" alt="Пример сообщений" width="70%"></p>
 
 <a id="ru-what-it-tells"></a>
@@ -362,12 +392,20 @@ Found a bug? Open an [issue](https://github.com/play4cake/github-notify/issues),
 
 Первый запуск тихий: старые события только запоминаются. Если Telegram недоступен, сообщения ждут в очереди на диске.
 
+<p align="center"><img src="docs/messages-events-ru.png" alt="Чат Telegram: новый issue с цитатой, push с тремя коммитами, звезда, которую GitHub показал через сутки, найденный в репозитории секрет, у каждого сообщения есть кнопка" width="75%"><br><sub>Новый issue, ваш собственный push без звука (🔕), запоздалая звезда, утёкший ключ. Данные вымышленные.</sub></p>
+
+<p align="center"><img src="docs/how-it-works.png" alt="Как работает: github-notify раз в 60 секунд опрашивает GitHub API, делает карточки, держит их в очереди в SQLite и отправляет в Telegram или в необязательный шлюз; github-exporter отдаёт метрики для Prometheus и Grafana" width="100%"><br><sub>Схема (подписи на английском)</sub></p>
+
 > GitHub отдаёт публичные события с задержкой, от секунд до нескольких минут. Реакций на комментарии в событиях API нет, поэтому о них сообщений не будет.
 
 <a id="ru-weekly"></a>
 ## 📅 Сводка за неделю
 
 Раз в неделю (`WEEKLY_AT`, по умолчанию воскресенье 12:00 по `WEEKLY_TZ`, по умолчанию UTC) приходит одно сообщение со звуком:
+
+<p align="center"><img src="docs/weekly-ru.png" alt="Сообщение Telegram: сводка за неделю с влитыми PR, issues, звёздами, комментариями, push, CI, вкладом, итогами и прогрессом Pull Shark" width="70%"><br><sub>Сводка за неделю. Данные вымышленные.</sub></p>
+
+<details><summary>То же текстом</summary>
 
 ```
 📊 GitHub за неделю · 20.12–27.12
@@ -386,6 +424,8 @@ Found a bug? Open an [issue](https://github.com/play4cake/github-notify/issues),
 🦈 Pull Shark x3: 78/128 - ещё 50
                                    [ Профиль на GitHub ]
 ```
+
+</details>
 
 PR и issues считает поиск GitHub (во всех репозиториях, не только ваших), комментарии, push и релизы — события ваших репозиториев, звёзды и подписчиков — разница со снимком прошлой недели, вклад — GraphQL (как календарь в профиле). Чего GitHub не отдал, того в сообщении нет, нулём оно не показывается. Первый запуск только запоминает точку отсчёта. Если в момент сводки сервис стоял, она придёт при запуске, за весь пропущенный период. `WEEKLY_AT=off` выключает сводку. Посмотреть сейчас: `docker compose run --rm github-notify weekly-preview` (или `weekly-preview 30` за 30 дней), ничего не отправляется.
 
@@ -441,6 +481,8 @@ docker compose up -d --build
 ```sh
 docker compose run --rm github-notify dry-run
 ```
+
+<p align="center"><img src="docs/terminal-start.svg" alt="Анимированный терминал: dry-run печатает карточку pull request, docker compose запускает сервис, журнал первого запуска" width="90%"><br><sub><code>dry-run</code>, потом первый запуск: старые события только запоминаются. Данные вымышленные. Статичный кадр: <a href="docs/terminal-start.png">terminal-start.png</a>.</sub></p>
 
 **Готовый образ.** Каждый релиз публикуется и в GitHub Container Registry: `ghcr.io/play4cake/github-notify:<версия>` (и `:latest`). Входить в реестр не нужно. Чтобы не собирать образ, скачайте его (`docker pull ghcr.io/play4cake/github-notify:1.4.2` или `podman pull …`) и подставьте это имя вместо собранного локально `github-notify` — в `compose.yaml` (`image:`, без `--build`) или в командах ниже.
 
@@ -576,6 +618,8 @@ curl -s http://127.0.0.1:9886/status                # что работает и
 ```
 
 С Podman: `podman exec github-notify python -m github_notify send-test`, `journalctl -u github-notify -f`.
+
+<p align="center"><img src="docs/terminal-metrics.png" alt="Терминал: /status сервиса github-notify с одной выключенной частью и метрики одного репозитория из github-exporter" width="90%"><br><sub><code>/status</code> сервиса и часть метрик экспортера. Данные вымышленные.</sub></p>
 
 <a id="ru-safety"></a>
 ## 🔒 Безопасность

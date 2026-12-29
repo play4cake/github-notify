@@ -1,0 +1,139 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1260" height="860" viewBox="0 0 1260 860">
+  <!-- How github-notify 1.4.2 works: polling the GitHub API, cards, a queue in SQLite, Telegram or an optional gateway; the exporter for Prometheus and Grafana -->
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#120f26"/><stop offset="0.6" stop-color="#1d1740"/><stop offset="1" stop-color="#2a2159"/>
+    </linearGradient>
+    <linearGradient id="card" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#2a2157"/><stop offset="1" stop-color="#1a1539"/>
+    </linearGradient>
+    <linearGradient id="edge" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#4aa8ff"/><stop offset="1" stop-color="#9a5be0"/>
+    </linearGradient>
+    <pattern id="dots" width="40" height="40" patternUnits="userSpaceOnUse"><circle cx="20" cy="20" r="1.2" fill="#b9a8ff"/></pattern>
+    <filter id="sh" x="-10%" y="-10%" width="120%" height="135%">
+      <feDropShadow dx="0" dy="5" stdDeviation="6" flood-color="#05030f" flood-opacity="0.5"/>
+    </filter>
+    <marker id="ap" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L10 5 L0 10 Z" fill="#9d8fe6"/></marker>
+    <marker id="ag" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L10 5 L0 10 Z" fill="#5ee38a"/></marker>
+    <marker id="ao" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L10 5 L0 10 Z" fill="#ffb84d"/></marker>
+    <marker id="ab" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L10 5 L0 10 Z" fill="#7cc4ff"/></marker>
+    <marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L10 5 L0 10 Z" fill="#ff6f7d"/></marker>
+  </defs>
+  <rect width="1260" height="860" rx="16" fill="url(#bg)"/>
+  <rect width="1260" height="860" rx="16" fill="url(#dots)" opacity="0.13"/>
+  <text x="40" y="48" font-family="DejaVu Sans, Noto Sans, sans-serif" font-size="26" fill="#ffffff" font-weight="bold" xml:space="preserve">How github-notify works</text>
+  <rect x="40" y="58" width="120" height="3" rx="1.5" fill="url(#edge)"/>
+  <text x="40" y="84" font-family="DejaVu Sans, Noto Sans, sans-serif" font-size="14" fill="#a99be0" xml:space="preserve">one image, two containers: the notifier and an optional exporter · times are the defaults</text>
+  <rect x="330" y="100" width="570" height="480" rx="18" fill="#ffffff" fill-opacity="0.025" stroke="#b9a8ff" stroke-opacity="0.14"/>
+  <text x="346" y="126" font-family="DejaVu Sans, Noto Sans, sans-serif" font-size="13" fill="#7cc4ff" font-weight="bold" letter-spacing="1.5" xml:space="preserve">github-notify</text>
+  <path d="M246 290 H346" fill="none" stroke="#7cc4ff" stroke-width="2" marker-end="url(#ab)"/>
+  <path d="M880 190 H976" fill="none" stroke="#5ee38a" stroke-width="2" marker-end="url(#ag)"/>
+  <path d="M880 340 H976" fill="none" stroke="#9d8fe6" stroke-width="2" stroke-dasharray="7 5" marker-end="url(#ap)"/>
+  <path d="M600 448 V470" fill="none" stroke="#ffb84d" stroke-width="2" marker-end="url(#ao)"/>
+  <path d="M880 505 H928 V470 H976" fill="none" stroke="#9d8fe6" stroke-width="2" marker-end="url(#ap)"/>
+  <rect x="330" y="600" width="910" height="236" rx="18" fill="#ffffff" fill-opacity="0.025" stroke="#b9a8ff" stroke-opacity="0.14"/>
+  <text x="346" y="626" font-family="DejaVu Sans, Noto Sans, sans-serif" font-size="13" fill="#ffb84d" font-weight="bold" letter-spacing="1.5" xml:space="preserve">METRICS · github-exporter, optional</text>
+  <path d="M246 720 H346" fill="none" stroke="#7cc4ff" stroke-width="2" marker-end="url(#ab)"/>
+  <path d="M720 700 H654" fill="none" stroke="#9d8fe6" stroke-width="2" marker-end="url(#ap)"/>
+  <path d="M950 700 H1006" fill="none" stroke="#9d8fe6" stroke-width="2" marker-end="url(#ap)"/>
+  <rect x="36" y="124" width="210" height="700" rx="18" fill="#1d1740" stroke="#6E40C9" stroke-width="2" filter="url(#sh)"/>
+  <text x="124" y="172" font-family="Noto Color Emoji, sans-serif" font-size="30">🐙</text>
+  <text x="141" y="206" font-family="DejaVu Sans, Noto Sans, sans-serif" font-size="17" fill="#ffffff" font-weight="bold" text-anchor="middle" xml:space="preserve">GitHub API</text>
+  <text x="141" y="228" font-family="DejaVu Sans Mono, Noto Sans Mono, Menlo, Consolas, monospace" font-size="11.5" fill="#7cc4ff" text-anchor="middle" xml:space="preserve">api.github.com</text>
+  <text x="141" y="250" font-family="DejaVu Sans, Noto Sans, sans-serif" font-size="12" fill="#d9d2ff" text-anchor="middle" xml:space="preserve">only outgoing requests,</text>
+  <text x="141" y="267" font-family="DejaVu Sans, Noto Sans, sans-serif" font-size="12" fill="#d9d2ff" text-anchor="middle" xml:space="preserve">no webhooks</text>
+  <rect x="54" y="292" width="174" height="30" rx="9" fill="#171233" stroke="#4a3d8c"/>
+  <text x="141" y="312" font-family="DejaVu Sans, Noto Sans, sans-serif" font-size="12.5" fill="#d9d2ff" text-anchor="middle" xml:space="preserve">repositories</text>
+  <rect x="54" y="332" width="174" height="30" rx="9" fill="#171233" stroke="#4a3d8c"/>
+  <text x="141" y="352" font-family="DejaVu Sans, Noto Sans, sans-serif" font-size="12.5" fill="#d9d2ff" text-anchor="middle" xml:space="preserve">events</text>
+  <rect x="54" y="372" width="174" height="30" rx="9" fill="#171233" stroke="#4a3d8c"/>
+  <text x="141" y="392" font-family="DejaVu Sans, Noto Sans, sans-serif" font-size="12.5" fill="#d9d2ff" text-anchor="middle" xml:space="preserve">CI runs</text>
+  <rect x="54" y="412" width="174" height="30" rx="9" fill="#171233" stroke="#4a3d8c"/>
+  <text x="141" y="432" font-family="DejaVu Sans, Noto Sans, sans-serif" font-size="12.5" fill="#d9d2ff" text-anchor="middle" xml:space="preserve">security alerts</text>
+  <rect x="54" y="452" width="174" height="30" rx="9" fill="#171233" stroke="#4a3d8c"/>
+  <text x="141" y="472" font-family="DejaVu Sans, Noto Sans, sans-serif" font-size="12.5" fill="#d9d2ff" text-anchor="middle" xml:space="preserve">followers</text>
+  <rect x="54" y="492" width="174" height="30" rx="9" fill="#171233" stroke="#4a3d8c"/>
+  <text x="141" y="512" font-family="DejaVu Sans, Noto Sans, sans-serif" font-size="12.5" fill="#d9d2ff" text-anchor="middle" xml:space="preserve">search, GraphQL</text>
+  <rect x="54" y="532" width="174" height="30" rx="9" fill="#171233" stroke="#4a3d8c"/>
+  <text x="141" y="552" font-family="DejaVu Sans, Noto Sans, sans-serif" font-size="12.5" fill="#d9d2ff" text-anchor="middle" xml:space="preserve">releases, traffic</text>
+  <text x="141" y="604" font-family="DejaVu Sans, Noto Sans, sans-serif" font-size="12.5" fill="#5ee38a" font-weight="bold" text-anchor="middle" xml:space="preserve">read-only token</text>
+  <text x="141" y="624" font-family="DejaVu Sans, Noto Sans, sans-serif" font-size="12" fill="#a99be0" text-anchor="middle" xml:space="preserve">a missing right turns off</text>
+  <text x="141" y="641" font-family="DejaVu Sans, Noto Sans, sans-serif" font-size="12" fill="#a99be0" text-anchor="middle" xml:space="preserve">only its own part</text>
+  <rect x="350" y="140" width="530" height="308" rx="14" fill="url(#card)" stroke="#9a5be0" stroke-width="2" filter="url(#sh)"/>
+  <text x="364" y="173" font-family="Noto Color Emoji, sans-serif" font-size="21">🔔</text>
+  <text x="400" y="168" font-family="DejaVu Sans, Noto Sans, sans-serif" font-size="17" fill="#ffffff" font-weight="bold" xml:space="preserve">A pass every 60 s</text>
+  <text x="400" y="187" font-family="DejaVu Sans, Noto Sans, sans-serif" font-size="12.5" fill="#a99be0" xml:space="preserve">runs as nobody · read-only file system · no capabilities</text>
+  <rect x="366" y="204" width="498" height="28" rx="8" fill="#171233" stroke="#4a3d8c"/>
+  <circle cx="383" cy="218" r="9" fill="#5a45b8"/>
+  <text x="383" y="222" font-family="DejaVu Sans, Noto Sans, sans-serif" font-size="11" fill="#ffffff" font-weight="bold" text-anchor="middle" xml:space="preserve">1</text>
+  <text x="401" y="222.5" font-family="DejaVu Sans, Noto Sans, sans-serif" font-size="12.5" fill="#f1eeff" xml:space="preserve">new events of every repository, unchanged ones cost nothing (ETag)</text>
+  <rect x="366" y="244" width="498" height="28" rx="8" fill="#171233" stroke="#4a3d8c"/>
+  <circle cx="383" cy="258" r="9" fill="#5a45b8"/>
+  <text x="383" y="262" font-family="DejaVu Sans, Noto Sans, sans-serif" font-size="11" fill="#ffffff" font-weight="bold" text-anchor="middle" xml:space="preserve">2</text>
+  <text x="401" y="262.5" font-family="DejaVu Sans, Noto Sans, sans-serif" font-size="12.5" fill="#f1eeff" xml:space="preserve">skip IGNORE_ACTORS; your own actions come without sound</text>
+  <rect x="366" y="284" width="498" height="28" rx="8" fill="#171233" stroke="#4a3d8c"/>
+  <circle cx="383" cy="298" r="9" fill="#5a45b8"/>
+  <text x="383" y="302" font-family="DejaVu Sans, Noto Sans, sans-serif" font-size="11" fill="#ffffff" font-weight="bold" text-anchor="middle" xml:space="preserve">3</text>
+  <text x="401" y="302.5" font-family="DejaVu Sans, Noto Sans, sans-serif" font-size="12.5" fill="#f1eeff" xml:space="preserve">ask for what GitHub cut: PR title, list of commits</text>
+  <rect x="366" y="324" width="498" height="28" rx="8" fill="#171233" stroke="#4a3d8c"/>
+  <circle cx="383" cy="338" r="9" fill="#5a45b8"/>
+  <text x="383" y="342" font-family="DejaVu Sans, Noto Sans, sans-serif" font-size="11" fill="#ffffff" font-weight="bold" text-anchor="middle" xml:space="preserve">4</text>
+  <text x="401" y="342.5" font-family="DejaVu Sans, Noto Sans, sans-serif" font-size="12.5" fill="#f1eeff" xml:space="preserve">make a card with a button, mark events older than 30 min</text>
+  <rect x="366" y="364" width="498" height="28" rx="8" fill="#171233" stroke="#4a3d8c"/>
+  <circle cx="383" cy="378" r="9" fill="#5a45b8"/>
+  <text x="383" y="382" font-family="DejaVu Sans, Noto Sans, sans-serif" font-size="11" fill="#ffffff" font-weight="bold" text-anchor="middle" xml:space="preserve">5</text>
+  <text x="401" y="382.5" font-family="DejaVu Sans, Noto Sans, sans-serif" font-size="12.5" fill="#f1eeff" xml:space="preserve">put it into the queue; once a week add the summary</text>
+  <rect x="366" y="404" width="498" height="28" rx="8" fill="#171233" stroke="#4a3d8c"/>
+  <circle cx="383" cy="418" r="9" fill="#5a45b8"/>
+  <text x="383" y="422" font-family="DejaVu Sans, Noto Sans, sans-serif" font-size="11" fill="#ffffff" font-weight="bold" text-anchor="middle" xml:space="preserve">6</text>
+  <text x="401" y="422.5" font-family="DejaVu Sans, Noto Sans, sans-serif" font-size="12.5" fill="#f1eeff" xml:space="preserve">send: 15 at most in one pass, the rest is one digest</text>
+  <rect x="350" y="474" width="530" height="88" rx="14" fill="url(#card)" stroke="#ffb84d" stroke-width="2" filter="url(#sh)"/>
+  <text x="364" y="507" font-family="Noto Color Emoji, sans-serif" font-size="21">💾</text>
+  <text x="400" y="502" font-family="DejaVu Sans, Noto Sans, sans-serif" font-size="15" fill="#ffffff" font-weight="bold" xml:space="preserve">/data: SQLite and logs</text>
+  <text x="400" y="521" font-family="DejaVu Sans, Noto Sans, sans-serif" font-size="12.5" fill="#d9d2ff" xml:space="preserve">what was seen, the queue, the weekly snapshot</text>
+  <text x="400" y="540" font-family="DejaVu Sans, Noto Sans, sans-serif" font-size="12.5" fill="#d9d2ff" xml:space="preserve">no Telegram? messages wait here</text>
+  <rect x="980" y="124" width="244" height="132" rx="14" fill="url(#card)" stroke="#26A5E4" stroke-width="2" filter="url(#sh)"/>
+  <text x="994" y="157" font-family="Noto Color Emoji, sans-serif" font-size="21">💬</text>
+  <text x="1030" y="152" font-family="DejaVu Sans, Noto Sans, sans-serif" font-size="15" fill="#ffffff" font-weight="bold" xml:space="preserve">Telegram Bot API</text>
+  <text x="1030" y="171" font-family="DejaVu Sans, Noto Sans, sans-serif" font-size="12.5" fill="#d9d2ff" xml:space="preserve">HTML card and a button</text>
+  <text x="1030" y="190" font-family="DejaVu Sans, Noto Sans, sans-serif" font-size="12.5" fill="#d9d2ff" xml:space="preserve">your own actions: silent</text>
+  <text x="1030" y="209" font-family="DejaVu Sans, Noto Sans, sans-serif" font-size="12.5" fill="#d9d2ff" xml:space="preserve">429 or no answer: the</text>
+  <text x="1030" y="228" font-family="DejaVu Sans, Noto Sans, sans-serif" font-size="12.5" fill="#d9d2ff" xml:space="preserve">message stays in the queue</text>
+  <rect x="980" y="284" width="244" height="112" rx="14" fill="url(#card)" stroke="#6a5bb0" stroke-width="2" stroke-dasharray="8 5" filter="url(#sh)"/>
+  <text x="994" y="317" font-family="Noto Color Emoji, sans-serif" font-size="21">🛰️</text>
+  <text x="1030" y="312" font-family="DejaVu Sans, Noto Sans, sans-serif" font-size="15" fill="#ffffff" font-weight="bold" xml:space="preserve">Alert gateway</text>
+  <text x="1030" y="331" font-family="DejaVu Sans, Noto Sans, sans-serif" font-size="12.5" fill="#ffffff" xml:space="preserve">optional</text>
+  <text x="1030" y="350" font-family="DejaVu Sans Mono, Noto Sans Mono, Menlo, Consolas, monospace" font-size="12" fill="#ffe08a" xml:space="preserve">POST TV_URL/v1/send</text>
+  <text x="1030" y="369" font-family="DejaVu Sans, Noto Sans, sans-serif" font-size="12.5" fill="#d9d2ff" xml:space="preserve">silent for 10 min? the bot</text>
+  <rect x="980" y="424" width="244" height="92" rx="14" fill="url(#card)" stroke="#5ee38a" stroke-width="2" filter="url(#sh)"/>
+  <text x="994" y="457" font-family="Noto Color Emoji, sans-serif" font-size="21">🩺</text>
+  <text x="1030" y="452" font-family="DejaVu Sans, Noto Sans, sans-serif" font-size="15" fill="#ffffff" font-weight="bold" xml:space="preserve">127.0.0.1:9886</text>
+  <text x="1030" y="471" font-family="DejaVu Sans Mono, Noto Sans Mono, Menlo, Consolas, monospace" font-size="12" fill="#ffe08a" xml:space="preserve">/health /status</text>
+  <text x="1030" y="490" font-family="DejaVu Sans Mono, Noto Sans Mono, Menlo, Consolas, monospace" font-size="12" fill="#ffe08a" xml:space="preserve">/metrics</text>
+  <text x="290" y="280" font-family="DejaVu Sans, Noto Sans, sans-serif" font-size="11.5" fill="#7cc4ff" font-weight="bold" text-anchor="middle" xml:space="preserve">poll</text>
+  <text x="928" y="180" font-family="DejaVu Sans, Noto Sans, sans-serif" font-size="11.5" fill="#5ee38a" font-weight="bold" text-anchor="middle" xml:space="preserve">send</text>
+  <rect x="350" y="640" width="300" height="176" rx="14" fill="url(#card)" stroke="#9a5be0" stroke-width="2" filter="url(#sh)"/>
+  <text x="364" y="673" font-family="Noto Color Emoji, sans-serif" font-size="21">📊</text>
+  <text x="400" y="668" font-family="DejaVu Sans, Noto Sans, sans-serif" font-size="15" fill="#ffffff" font-weight="bold" xml:space="preserve">github-exporter</text>
+  <text x="400" y="687" font-family="DejaVu Sans, Noto Sans, sans-serif" font-size="12.5" fill="#d9d2ff" xml:space="preserve">collects in the background:</text>
+  <text x="400" y="706" font-family="DejaVu Sans, Noto Sans, sans-serif" font-size="12.5" fill="#d9d2ff" xml:space="preserve">CI, issues, PRs: 5 min</text>
+  <text x="400" y="725" font-family="DejaVu Sans, Noto Sans, sans-serif" font-size="12.5" fill="#d9d2ff" xml:space="preserve">followers: 10 min</text>
+  <text x="400" y="744" font-family="DejaVu Sans, Noto Sans, sans-serif" font-size="12.5" fill="#d9d2ff" xml:space="preserve">releases, alerts, activity: 30 min</text>
+  <text x="400" y="763" font-family="DejaVu Sans, Noto Sans, sans-serif" font-size="12.5" fill="#d9d2ff" xml:space="preserve">traffic: 1 h</text>
+  <text x="400" y="782" font-family="DejaVu Sans, Noto Sans, sans-serif" font-size="12.5" fill="#a99be0" xml:space="preserve">never gets the token of the bot</text>
+  <rect x="720" y="640" width="230" height="112" rx="14" fill="url(#card)" stroke="#e6522c" stroke-width="2" filter="url(#sh)"/>
+  <text x="734" y="673" font-family="Noto Color Emoji, sans-serif" font-size="21">📈</text>
+  <text x="770" y="668" font-family="DejaVu Sans, Noto Sans, sans-serif" font-size="15" fill="#ffffff" font-weight="bold" xml:space="preserve">Prometheus</text>
+  <text x="770" y="687" font-family="DejaVu Sans Mono, Noto Sans Mono, Menlo, Consolas, monospace" font-size="12" fill="#ffe08a" xml:space="preserve">127.0.0.1:9887/metrics</text>
+  <text x="770" y="706" font-family="DejaVu Sans, Noto Sans, sans-serif" font-size="12.5" fill="#d9d2ff" xml:space="preserve">keeps the history longer</text>
+  <text x="770" y="725" font-family="DejaVu Sans, Noto Sans, sans-serif" font-size="12.5" fill="#d9d2ff" xml:space="preserve">than 14 days of GitHub</text>
+  <rect x="1010" y="640" width="214" height="112" rx="14" fill="url(#card)" stroke="#F46800" stroke-width="2" filter="url(#sh)"/>
+  <text x="1024" y="673" font-family="Noto Color Emoji, sans-serif" font-size="21">📉</text>
+  <text x="1060" y="668" font-family="DejaVu Sans, Noto Sans, sans-serif" font-size="15" fill="#ffffff" font-weight="bold" xml:space="preserve">Grafana</text>
+  <text x="1060" y="687" font-family="DejaVu Sans, Noto Sans, sans-serif" font-size="12.5" fill="#d9d2ff" xml:space="preserve">ready dashboards</text>
+  <text x="1060" y="706" font-family="DejaVu Sans, Noto Sans, sans-serif" font-size="12.5" fill="#d9d2ff" xml:space="preserve">in English and Russian,</text>
+  <text x="1060" y="725" font-family="DejaVu Sans, Noto Sans, sans-serif" font-size="12.5" fill="#d9d2ff" xml:space="preserve">example alert rules</text>
+  <text x="290" y="710" font-family="DejaVu Sans, Noto Sans, sans-serif" font-size="11.5" fill="#7cc4ff" font-weight="bold" text-anchor="middle" xml:space="preserve">poll</text>
+  <text x="686" y="690" font-family="DejaVu Sans, Noto Sans, sans-serif" font-size="11.5" fill="#c9b8ff" font-weight="bold" text-anchor="middle" xml:space="preserve">scrape</text>
+</svg>

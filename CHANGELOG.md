@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- README: a short overview, new pictures (chats, the weekly summary, terminals, a diagram) and one row of badges.
+
 ## 1.4.2
 
 - Published images carry a signed build provenance attestation; the README shows how to check it.

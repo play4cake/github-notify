@@ -1,0 +1,82 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="596" viewBox="0 0 1000 596">
+  <!-- Terminal: /status of github-notify and a part of the metrics of github-exporter 1.4.2; the values are examples -->
+  <defs>
+    <linearGradient id="bar" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2a2157"/><stop offset="1" stop-color="#1b1640"/></linearGradient>
+    <linearGradient id="tedge" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#ff9a5a"/><stop offset="0.5" stop-color="#9a5be0"/><stop offset="1" stop-color="#4aa8ff"/>
+    </linearGradient>
+    <clipPath id="win"><rect width="1000" height="596" rx="14"/></clipPath>
+  </defs>
+  <g clip-path="url(#win)">
+    <rect width="1000" height="596" fill="#0e0b1f"/>
+  <g font-family="DejaVu Sans Mono, Noto Sans Mono, Menlo, Consolas, monospace" font-size="14" xml:space="preserve">
+    <text x="24" y="70" xml:space="preserve" style="white-space:pre"><tspan fill="#5ee38a" font-weight="bold">$</tspan> <tspan fill="#ffffff">curl -s http://127.0.0.1:9886/status</tspan></text>
+    <text x="24.0" y="90" fill="#f1eeff" xml:space="preserve" style="white-space:pre">{</text>
+    <text x="24.0" y="110" fill="#f1eeff" xml:space="preserve" style="white-space:pre"> "ok": </text>
+    <text x="83.0" y="110" fill="#5ee38a" font-weight="bold" xml:space="preserve" style="white-space:pre">true</text>
+    <text x="116.7" y="110" fill="#f1eeff" xml:space="preserve" style="white-space:pre">,</text>
+    <text x="24.0" y="130" fill="#f1eeff" xml:space="preserve" style="white-space:pre"> "uptime_s": 93611,</text>
+    <text x="24.0" y="150" fill="#f1eeff" xml:space="preserve" style="white-space:pre"> "last_ok_age_s": 21,</text>
+    <text x="24.0" y="170" fill="#f1eeff" xml:space="preserve" style="white-space:pre"> "last_error": "",</text>
+    <text x="24.0" y="190" fill="#f1eeff" xml:space="preserve" style="white-space:pre"> "repos": 3,</text>
+    <text x="24.0" y="210" fill="#f1eeff" xml:space="preserve" style="white-space:pre"> "outbox": </text>
+    <text x="116.7" y="210" fill="#5ee38a" font-weight="bold" xml:space="preserve" style="white-space:pre">0</text>
+    <text x="125.2" y="210" fill="#f1eeff" xml:space="preserve" style="white-space:pre">,</text>
+    <text x="24.0" y="230" fill="#f1eeff" xml:space="preserve" style="white-space:pre"> "disabled_sources": {</text>
+    <text x="24.0" y="250" fill="#f1eeff" xml:space="preserve" style="white-space:pre">  "notifications": </text>
+    <text x="184.2" y="250" fill="#ffb84d" xml:space="preserve" style="white-space:pre">"needs a classic token with the right notifications"</text>
+    <text x="24.0" y="270" fill="#f1eeff" xml:space="preserve" style="white-space:pre"> },</text>
+    <text x="24.0" y="290" fill="#f1eeff" xml:space="preserve" style="white-space:pre"> "github_rate_remaining": </text>
+    <text x="243.2" y="290" fill="#ffe08a" font-weight="bold" xml:space="preserve" style="white-space:pre">4731</text>
+    <text x="276.9" y="290" fill="#f1eeff" xml:space="preserve" style="white-space:pre">,</text>
+    <text x="24.0" y="310" fill="#f1eeff" xml:space="preserve" style="white-space:pre"> "sent": {</text>
+    <text x="24.0" y="330" fill="#f1eeff" xml:space="preserve" style="white-space:pre">  "startup": 1,</text>
+    <text x="24.0" y="350" fill="#f1eeff" xml:space="preserve" style="white-space:pre">  "WatchEvent": 2,</text>
+    <text x="24.0" y="370" fill="#f1eeff" xml:space="preserve" style="white-space:pre">  "IssuesEvent": 1,</text>
+    <text x="24.0" y="390" fill="#f1eeff" xml:space="preserve" style="white-space:pre">  "ci": 1</text>
+    <text x="24.0" y="410" fill="#f1eeff" xml:space="preserve" style="white-space:pre"> }</text>
+    <text x="24.0" y="430" fill="#f1eeff" xml:space="preserve" style="white-space:pre">}</text>
+    <text x="24" y="450" xml:space="preserve" style="white-space:pre"><tspan fill="#5ee38a" font-weight="bold">$</tspan> <tspan fill="#ffffff">curl -s http://127.0.0.1:9887/metrics | grep tiny-server | grep -E 'n_success|issues|stars|c_views_14|high'</tspan></text>
+    <text x="24.0" y="470" fill="#f1eeff" xml:space="preserve" style="white-space:pre">github_ci_last_run_success</text>
+    <text x="243.2" y="470" fill="#a99be0" xml:space="preserve" style="white-space:pre">{repo="</text>
+    <text x="302.2" y="470" fill="#7cc4ff" xml:space="preserve" style="white-space:pre">octocat/tiny-server</text>
+    <text x="462.4" y="470" fill="#a99be0" xml:space="preserve" style="white-space:pre">",workflow="</text>
+    <text x="563.5" y="470" fill="#7cc4ff" xml:space="preserve" style="white-space:pre">CI</text>
+    <text x="580.4" y="470" fill="#a99be0" xml:space="preserve" style="white-space:pre">"}</text>
+    <text x="605.7" y="470" fill="#5ee38a" font-weight="bold" xml:space="preserve" style="white-space:pre">1</text>
+    <text x="24.0" y="490" fill="#f1eeff" xml:space="preserve" style="white-space:pre">github_repo_open_issues</text>
+    <text x="217.9" y="490" fill="#a99be0" xml:space="preserve" style="white-space:pre">{repo="</text>
+    <text x="276.9" y="490" fill="#7cc4ff" xml:space="preserve" style="white-space:pre">octocat/tiny-server</text>
+    <text x="437.1" y="490" fill="#a99be0" xml:space="preserve" style="white-space:pre">"}</text>
+    <text x="462.4" y="490" fill="#ffe08a" font-weight="bold" xml:space="preserve" style="white-space:pre">5</text>
+    <text x="24.0" y="510" fill="#f1eeff" xml:space="preserve" style="white-space:pre">github_repo_stars</text>
+    <text x="167.3" y="510" fill="#a99be0" xml:space="preserve" style="white-space:pre">{repo="</text>
+    <text x="226.3" y="510" fill="#7cc4ff" xml:space="preserve" style="white-space:pre">octocat/tiny-server</text>
+    <text x="386.5" y="510" fill="#a99be0" xml:space="preserve" style="white-space:pre">"}</text>
+    <text x="411.8" y="510" fill="#ffe08a" font-weight="bold" xml:space="preserve" style="white-space:pre">213</text>
+    <text x="24.0" y="530" fill="#f1eeff" xml:space="preserve" style="white-space:pre">github_repo_traffic_views_14d</text>
+    <text x="268.5" y="530" fill="#a99be0" xml:space="preserve" style="white-space:pre">{repo="</text>
+    <text x="327.5" y="530" fill="#7cc4ff" xml:space="preserve" style="white-space:pre">octocat/tiny-server</text>
+    <text x="487.6" y="530" fill="#a99be0" xml:space="preserve" style="white-space:pre">"}</text>
+    <text x="512.9" y="530" fill="#ffe08a" font-weight="bold" xml:space="preserve" style="white-space:pre">2274</text>
+    <text x="24.0" y="550" fill="#f1eeff" xml:space="preserve" style="white-space:pre">github_security_alerts_open</text>
+    <text x="251.6" y="550" fill="#a99be0" xml:space="preserve" style="white-space:pre">{repo="</text>
+    <text x="310.6" y="550" fill="#7cc4ff" xml:space="preserve" style="white-space:pre">octocat/tiny-server</text>
+    <text x="470.8" y="550" fill="#a99be0" xml:space="preserve" style="white-space:pre">",type="</text>
+    <text x="538.2" y="550" fill="#7cc4ff" xml:space="preserve" style="white-space:pre">dependabot</text>
+    <text x="622.5" y="550" fill="#a99be0" xml:space="preserve" style="white-space:pre">",severity="</text>
+    <text x="723.7" y="550" fill="#7cc4ff" xml:space="preserve" style="white-space:pre">high</text>
+    <text x="757.4" y="550" fill="#a99be0" xml:space="preserve" style="white-space:pre">"}</text>
+    <text x="782.7" y="550" fill="#5ee38a" font-weight="bold" xml:space="preserve" style="white-space:pre">0</text>
+    <text x="24" y="570" xml:space="preserve" style="white-space:pre"><tspan fill="#5ee38a" font-weight="bold">$</tspan> <tspan fill="#ffffff"></tspan></text>
+  </g>
+    <rect x="40.9" y="557" width="8.4" height="17" fill="#c9b8ff"/>
+    <rect width="1000" height="40" fill="url(#bar)"/>
+    <rect y="40" width="1000" height="1" fill="#3a2f72"/>
+  </g>
+  <circle cx="22" cy="20" r="6.5" fill="#ff5f57"/><circle cx="42" cy="20" r="6.5" fill="#febc2e"/><circle cx="62" cy="20" r="6.5" fill="#28c840"/>
+  <text x="500" y="25" font-family="DejaVu Sans, Noto Sans, sans-serif" font-size="13" fill="#a99be0" text-anchor="middle" xml:space="preserve">user@server-1: ~</text>
+  <rect x="850" y="10" width="136" height="20" rx="10" fill="#120f26" stroke="#9a5be0" stroke-opacity="0.6"/>
+  <text x="918.005" y="24" font-family="DejaVu Sans, Noto Sans, sans-serif" font-size="11" fill="#d9d2ff" text-anchor="middle" xml:space="preserve">github-notify 1.4.2</text>
+  <rect x="1" y="1" width="998" height="594" rx="13" fill="none" stroke="url(#tedge)" stroke-opacity="0.55" stroke-width="2"/>
+</svg>
