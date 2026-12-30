@@ -1,4 +1,6 @@
-"""Status for the healthcheck and Prometheus: /health, /status, /metrics (only these exact paths)."""
+"""EN: Status for the healthcheck and Prometheus: /health, /status, /metrics (only these exact paths).
+RU: Состояние для healthcheck и Prometheus: /health, /status, /metrics (только эти точные пути).
+"""
 from __future__ import annotations
 
 import json
@@ -36,9 +38,11 @@ def metrics_text(svc) -> str:
 
 def make_handler(svc):
     class H(BaseHTTPRequestHandler):
-        timeout = 10                    # a silent connection must not hold a thread
+        timeout = 10  # a silent connection must not hold a thread · молчащее соединение не должно держать поток
 
-        def log_message(self, *a):      # they ask every minute, no noise in the logs
+        # EN: they ask every minute, no noise in the logs
+        # RU: спрашивают каждую минуту, не шумим в журнале
+        def log_message(self, *a):
             pass
 
         def _send(self, code, body, ctype):

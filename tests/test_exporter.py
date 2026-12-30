@@ -35,7 +35,9 @@ class Exp(unittest.TestCase):
         R[f"/repos/{N}/dependabot/alerts"] = (200, [{"security_advisory": {"severity": "high"}}, {"security_advisory": {"severity": "high"}}, {"security_advisory": {"severity": "low"}}], {})
         R[f"/repos/{N}/secret-scanning/alerts"] = (200, [{}], {})
         R["/users/octocat"] = (200, {"followers": 3, "following": 1, "public_repos": 14}, {})
-        R["/search/issues"] = (200, {"total_count": 3, "items": []}, {"X-RateLimit-Resource": "search"})      # the part activity
+        # EN: the part activity
+        # RU: раздел activity
+        R["/search/issues"] = (200, {"total_count": 3, "items": []}, {"X-RateLimit-Resource": "search"})
         R["/graphql"] = (200, {"data": {"user": {"contributionsCollection": {"contributionCalendar": {"totalContributions": 9}}}}}, {})
         self.cfg = Config(github_token="t", github_user="octocat", github_api=self.gh.url, status_port=0)
         self.exp = exporter.Exporter(self.cfg, GitHub(self.gh.url, "t"))
@@ -51,10 +53,14 @@ class Exp(unittest.TestCase):
         m = self.all()
         for line in (f'github_repo_stars{{repo="{N}"}} 7', f'github_repo_forks{{repo="{N}"}} 2',
                      f'github_repo_open_pull_requests{{repo="{N}"}} 2', f'github_repo_open_pull_requests_from_forks{{repo="{N}"}} 1',
-                     f'github_repo_open_issues{{repo="{N}"}} 3',                       # 5 in the API minus 2 pull requests
+                     # EN: 5 in the API minus 2 pull requests
+                     # RU: 5 в API минус 2 pull request
+                     f'github_repo_open_issues{{repo="{N}"}} 3',
                      f'github_repo_downloads_total{{repo="{N}"}} 15',
                      f'github_repo_release_downloads{{repo="{N}",tag="v1.0.0",asset="a.zip"}} 11',
-                     f'github_ci_last_run_success{{repo="{N}",workflow="CI"}} 0',      # the last one on main failed
+                     # EN: the last one on main failed
+                     # RU: последний на main упал
+                     f'github_ci_last_run_success{{repo="{N}",workflow="CI"}} 0',
                      f'github_ci_runs_in_progress{{repo="{N}"}} 1', f'github_ci_runs_action_required{{repo="{N}"}} 1',
                      f'github_ci_last_run_duration_seconds{{repo="{N}",workflow="CI"}} 90',
                      f'github_repo_traffic_views_14d{{repo="{N}"}} 120', f'github_repo_traffic_clones_unique_14d{{repo="{N}"}} 9',
@@ -71,13 +77,17 @@ class Exp(unittest.TestCase):
         bad = [l for l in m.splitlines() if not pat.match(l)]
         self.assertEqual(bad, [])
         seen = set()
-        for l in m.splitlines():                              # TYPE comes once for a metric and before its values
+        # EN: TYPE comes once for a metric and before its values
+        # RU: TYPE для метрики один раз и перед её значениями
+        for l in m.splitlines():
             if l.startswith("# TYPE"):
                 name = l.split()[2]
                 self.assertNotIn(name, seen); seen.add(name)
 
     def test_numbers_keep_all_digits(self):
-        self.assertEqual(exporter.num(1797468072), "1797468072")          # a short format gives 1.79747e+09, hours away
+        # EN: a short format gives 1.79747e+09, hours away
+        # RU: короткий формат даёт 1.79747e+09, это ошибка на часы
+        self.assertEqual(exporter.num(1797468072), "1797468072")
         self.assertEqual(exporter.num(1797468072.1239), "1797468072.124")
         self.assertEqual(exporter.num(0.5), "0.5")
         self.assertIn(f'github_repo_pushed_timestamp_seconds{{repo="{N}"}} 1797390000\n', self.all())
@@ -122,7 +132,7 @@ class Exp(unittest.TestCase):
     def test_one_repository_that_refuses_is_skipped(self):
         gone = {"name": "gone", "full_name": "octocat/gone", "owner": {"login": "octocat"}}
         self.gh.routes["/user/repos"] = (200, [*self.gh.routes["/user/repos"][1], gone], {})
-        m = self.all()                                         # every request about "gone" gives 404
+        m = self.all()  # every request about "gone" gives 404 · каждый запрос про "gone" даёт 404
         self.assertEqual((self.exp.disabled, dict(self.exp.errors)), ({}, {}))
         self.assertIn(f'github_repo_downloads_total{{repo="{N}"}} 15', m)
         self.assertIn(f'github_repo_traffic_views_14d{{repo="{N}"}} 120', m)
@@ -144,7 +154,7 @@ class Exp(unittest.TestCase):
         self.all()
         self.gh.routes["/user/repos"] = (200, [], {})
         self.exp.next_at["repos"] = 0
-        self.exp.tick()                                       # the list is empty now
+        self.exp.tick()                                       # the list is empty now · теперь список пуст
         self.assertNotIn(f'repo="{N}"', self.exp.render())
         self.assertFalse([k for k in self.exp.cache if N in k])
 
@@ -155,7 +165,7 @@ class Exp(unittest.TestCase):
         m = self.all()
         sent = [h.get("If-None-Match") for p, h in self.gh.calls if p.endswith("/releases")]
         self.assertEqual(sent[-1], '"r1"')
-        self.assertIn(f'github_repo_downloads_total{{repo="{N}"}} 15', m)   # from the cache
+        self.assertIn(f'github_repo_downloads_total{{repo="{N}"}} 15', m)   # from the cache · из кэша
 
     def test_unhealthy_when_repos_never_collected(self):
         self.exp.started = time.time() - 3600

@@ -1,9 +1,9 @@
-# real settings with your tokens: never publish them
+# real settings with your tokens: never publish them · настоящие настройки с вашими токенами: не публиковать
 *.env
 .env*
 !.env.example
 compose.override.yaml
-# data of the service
+# data of the service · данные службы
 data/
 logs/
 *.db
@@ -12,7 +12,7 @@ logs/
 *.log
 __pycache__/
 *.pyc
-# editor leftovers
+# editor leftovers · остатки редакторов
 *.bak
 *.old
 *.save

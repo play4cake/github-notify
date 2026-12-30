@@ -1,7 +1,11 @@
-# Grafana with 30 days of invented data: look at the dashboard before you install anything.
-#   docker compose -f demo/compose.yaml up -d      then open http://localhost:3000
-#   docker compose -f demo/compose.yaml down -v    remove everything
-# Grafana here has no login and only listens on this computer. Don't use it as your real Grafana.
+# EN: Grafana with 30 days of invented data: look at the dashboard before you install anything.
+#     docker compose -f demo/compose.yaml up -d      then open http://localhost:3000
+#     docker compose -f demo/compose.yaml down -v    remove everything
+#   Grafana here has no login and only listens on this computer. Don't use it as your real Grafana.
+# RU: Grafana с выдуманными данными за 30 дней: посмотрите дашборд до установки.
+#     docker compose -f demo/compose.yaml up -d      затем откройте http://localhost:3000
+#     docker compose -f demo/compose.yaml down -v    удалить всё
+#   Эта Grafana без входа и слушает только этот компьютер. Не используйте её как настоящую.
 
 name: github-notify-demo
 
@@ -36,7 +40,8 @@ services:
     image: docker.io/prom/prometheus:v3.17.0
     depends_on:
       load-history: { condition: service_completed_successfully }
-    # the invented history has a point every 30 minutes, Prometheus looks back only 5 by default
+    # EN: the invented history has a point every 30 minutes, Prometheus looks back only 5 by default
+    # RU: в выдуманной истории точка каждые 30 минут, а Prometheus по умолчанию смотрит назад только на 5
     command: ["--config.file=/etc/prometheus/prometheus.yml", "--storage.tsdb.path=/prometheus", "--storage.tsdb.retention.time=60d", "--query.lookback-delta=35m"]
     volumes:
       - ./prometheus.yml:/etc/prometheus/prometheus.yml:ro

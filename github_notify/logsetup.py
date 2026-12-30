@@ -1,5 +1,8 @@
-"""Logs with rotation: github-notify.log for the work and sent.jsonl for the messages that were sent.
-The same lines go to stdout, for `docker logs` and journald."""
+"""EN: Logs with rotation: github-notify.log for the work and sent.jsonl for the messages that were sent.
+   The same lines go to stdout, for `docker logs` and journald.
+RU: Журналы с ротацией: github-notify.log о работе и sent.jsonl об отправленных сообщениях.
+   Те же строки идут в stdout, для `docker logs` и journald.
+"""
 from __future__ import annotations
 
 import json
@@ -20,7 +23,9 @@ def setup(data_dir: str, log_mb: int, log_backups: int, journal_mb: int, journal
     sent.setLevel(logging.INFO)
     sent.propagate = False
     out = logging.StreamHandler(sys.stdout)
-    out.setFormatter(logging.Formatter("%(levelname)s %(message)s"))   # Docker and journald add the time
+    # EN: Docker and journald add the time
+    # RU: время добавляют Docker и journald
+    out.setFormatter(logging.Formatter("%(levelname)s %(message)s"))
     log.addHandler(out)
     if not data_dir:
         return

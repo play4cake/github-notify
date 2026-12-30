@@ -69,13 +69,15 @@ class Render(unittest.TestCase):
         self.assertIn("✅", r.text)
 
     def test_events_as_github_sends_them_since_2025(self):
-        pr = {"number": 7, "url": "https://api.github.com/repos/octocat/demo/pulls/7"}          # no title, no link
+        # EN: no title, no link
+        # RU: нет заголовка, нет ссылки
+        pr = {"number": 7, "url": "https://api.github.com/repos/octocat/demo/pulls/7"}
         m = render.render_event(ev("PullRequestEvent", {"action": "merged", "pull_request": dict(pr)}))
         self.assertIn("PR merged", m.text)
         self.assertEqual(m.url, "https://github.com/octocat/demo/pull/7")
         r = {"action": "created", "review": {"state": "changes_requested", "body": "no"}, "pull_request": dict(pr)}
         self.assertIn("asks for changes", render.render_event(ev("PullRequestReviewEvent", r)).text)
-        r["action"] = "updated"                                                                 # the same review again
+        r["action"] = "updated"  # the same review again · то же ревью ещё раз
         self.assertIsNone(render.render_event(ev("PullRequestReviewEvent", r)))
 
     def test_push_without_commits_still_has_a_card(self):
@@ -109,7 +111,9 @@ class Render(unittest.TestCase):
     def test_invisible_characters_and_mentions(self):
         t = render.esc("a\x1b[31mb\u202ec @octocat")
         self.assertEqual(t, "a[31mbc @\u2060octocat")
-        self.assertEqual(render.code("@types/node"), "<code>@types/node</code>")          # a name to copy stays as it is
+        # EN: a name to copy stays as it is
+        # RU: имя, которое копируют, остаётся как есть
+        self.assertEqual(render.code("@types/node"), "<code>@types/node</code>")
 
     def test_long_workflow_name_is_cut(self):
         self.assertLess(len(render.ci_run("a/b", {"name": "x" * 9000}, "failure").text), 500)

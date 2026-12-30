@@ -1,4 +1,6 @@
-"""The dashboards and the demo must use only metrics that the service really has."""
+"""EN: The dashboards and the demo must use only metrics that the service really has.
+RU: Дашборды и демо должны использовать только метрики, которые у службы действительно есть.
+"""
 import json
 import pathlib
 import re
@@ -39,7 +41,9 @@ class Dashboards(unittest.TestCase):
         for p in dash["panels"]:
             if p["type"] == "table" and len(p["targets"]) > 1:
                 for q in p["targets"]:
-                    self.assertRegex(q["expr"], r" by \(", p["title"])          # else the name of the metric splits the rows
+                    # EN: else the name of the metric splits the rows
+                    # RU: иначе имя метрики разделит строки
+                    self.assertRegex(q["expr"], r" by \(", p["title"])
 
     def test_demo_and_alerts_use_real_metrics(self):
         real = real_metrics()

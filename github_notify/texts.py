@@ -1,10 +1,12 @@
-"""Everything people read in Telegram, in English and Russian. Logs are always in English."""
+"""EN: Everything people read in Telegram, in English and Russian. Logs are always in English.
+RU: Всё, что люди читают в Telegram, на английском и русском. Журналы всегда на английском.
+"""
 from __future__ import annotations
 
 LANGS = ("en", "ru")
 
 TEXTS = {
-    # buttons
+    # buttons · кнопки
     "open": ("Open on GitHub", "Открыть на GitHub"),
     "b_stars": ("Who starred", "Кто поставил"),
     "b_fork": ("Open the fork", "Открыть форк"),
@@ -19,7 +21,7 @@ TEXTS = {
     "b_profile": ("Profile", "Профиль"),
     "b_run": ("Open the run", "Открыть запуск"),
     "b_alert": ("Open the alert", "Открыть алерт"),
-    # titles
+    # titles · заголовки
     "star": ("New star", "Новая звезда"),
     "star_text": ("starred the repository", "отметил(а) репозиторий"),
     "fork": ("Fork", "Форк"),
@@ -59,7 +61,7 @@ TEXTS = {
     "event": ("Event {name}", "Событие {name}"),
     "no_title": ("no title", "без названия"),
     "somebody": ("somebody", "кто-то"),
-    # list of repositories, followers
+    # list of repositories, followers · список репозиториев, подписчики
     "repo_new": ("New repository", "Новый репозиторий"),
     "private": ("🔒 private", "🔒 приватный"),
     "is_public": ("🌍 public", "🌍 публичный"),
@@ -68,7 +70,7 @@ TEXTS = {
     "star_removed": ("A star was removed", "Звезду убрали"),
     "follower_new": ("New follower", "Новый подписчик"),
     "follower_gone": ("Unfollowed you", "Отписался"),
-    # CI and security
+    # CI and security · CI и безопасность
     "ci_failure": ("CI failed", "CI упал"),
     "ci_timed_out": ("CI timed out", "CI завис (таймаут)"),
     "ci_success": ("CI passed", "CI прошёл"),
@@ -78,7 +80,7 @@ TEXTS = {
     "dependabot": ("Dependabot: vulnerability", "Dependabot: уязвимость"),
     "secret": ("A secret in the repository", "Найден секрет в репозитории"),
     "secret_text": ("Replace the key now, then close the alert.", "Срочно перевыпустите ключ, затем закройте алерт."),
-    # personal notifications
+    # personal notifications · личные уведомления
     "notification": ("GitHub notification", "Уведомление GitHub"),
     "r_mention": ("you were mentioned", "вас упомянули"),
     "r_team_mention": ("your team was mentioned", "упомянули команду"),
@@ -92,7 +94,7 @@ TEXTS = {
     "r_subscribed": ("news", "обновление"),
     "r_manual": ("news", "обновление"),
     "r_invitation": ("invitation", "приглашение"),
-    # service messages
+    # service messages · служебные сообщения
     "started": ("github-notify started", "github-notify запущен"),
     "watching": ("Watching repositories of {user}: <b>{n}</b>", "Слежу за репозиториями {user}: <b>{n}</b>"),
     "sources": ("Sources: ", "Источники: "),
@@ -109,14 +111,14 @@ TEXTS = {
     "digest_text": ("One message and not a flood.", "Сжато в одно сообщение, чтобы не засыпать чат."),
     "late": ("Late: this happened {ago} ago, GitHub showed it only now",
              "Запоздало: событие было {ago} назад, GitHub показал его только сейчас"),
-    # the optional alert gateway
+    # the optional alert gateway · необязательный шлюз алертов
     "bypassed": ("bypassed the gateway: it did not answer, the message waited {minutes}",
                  "мимо шлюза: шлюз не отвечал, сообщение ждало {minutes}"),
     "test_sent": ("sent to Telegram by the bot", "отправлено в Telegram ботом"),
     "test_sent_gateway": ("sent through the alert gateway", "отправлено через шлюз алертов"),
     "test_sent_fallback": ("sent by the bot: the gateway refused the key TV_TOKEN", "отправлено ботом: шлюз не принял ключ TV_TOKEN"),
     "test_not_sent": ("not sent: {error}", "не отправлено: {error}"),
-    # the weekly summary
+    # the weekly summary · сводка за неделю
     "w_title": ("GitHub this week", "GitHub за неделю"),
     "w_merged": ("Your PRs merged: <b>{n}</b>", "Влито ваших PR: <b>{n}</b>"),
     "w_opened": (" · opened {n}", " · открыто {n}"),
@@ -178,5 +180,7 @@ def plural(n: int, word: str) -> str:
 
 
 def day(tm) -> str:
-    """A short date from time.struct_time: "Dec 27" or "27.12"."""
+    """EN: A short date from time.struct_time: "Dec 27" or "27.12".
+    RU: Короткая дата из time.struct_time: "Dec 27" или "27.12".
+    """
     return f"{MONTHS[tm.tm_mon - 1]} {tm.tm_mday}" if _lang == 0 else f"{tm.tm_mday:02}.{tm.tm_mon:02}"

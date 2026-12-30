@@ -1,4 +1,6 @@
-"""What we have already seen, ETags and the queue of messages. SQLite, so it survives a restart."""
+"""EN: What we have already seen, ETags and the queue of messages. SQLite, so it survives a restart.
+RU: Что мы уже видели, ETag и очередь сообщений. SQLite, поэтому переживает перезапуск.
+"""
 from __future__ import annotations
 
 import json
@@ -15,9 +17,13 @@ class State:
         self.lock = threading.RLock()
         try:
             self.db = self._open(path)
-        except sqlite3.OperationalError:         # no rights or no space, the file itself may be good
+        except sqlite3.OperationalError:
+            # EN: no rights or no space, the file itself may be good
+            # RU: нет прав или места, сам файл может быть цел
             raise
-        except sqlite3.DatabaseError as e:       # damaged: without this the container would restart forever
+        except sqlite3.DatabaseError as e:
+            # EN: damaged: without this the container would restart forever
+            # RU: повреждён: без этого контейнер перезапускался бы бесконечно
             log.warning("%s is damaged (%s). It is kept as %s.broken, starting with an empty one", path, e, path)
             for end in ("-wal", "-shm"):
                 if os.path.exists(path + end):
@@ -67,7 +73,9 @@ class State:
 
     def enqueue(self, text: str, label: str | None, url: str | None, silent: bool, kind: str,
                 mark: list[str] | None = None) -> None:
-        """The message and the mark "seen" in one transaction: nothing is lost, nothing comes twice."""
+        """EN: The message and the mark "seen" in one transaction: nothing is lost, nothing comes twice.
+        RU: Сообщение и отметка «уже видели» в одной транзакции: ничего не теряется и не приходит дважды.
+        """
         now = int(time.time())
         with self.lock:
             self.db.execute("BEGIN")
@@ -98,7 +106,9 @@ class State:
             return self.db.execute("SELECT COUNT(*) FROM outbox").fetchone()[0]
 
     def prune(self, keep_days: int) -> int:
-        """Only marks of events get old, the API shows 30 days of them. An alert or a failed run can stay in the answers for years."""
+        """EN: Only marks of events get old, the API shows 30 days of them. An alert or a failed run can stay in the answers for years.
+        RU: Устаревают только отметки событий, API показывает их за 30 дней. Алерт или неудачный запуск могут оставаться в ответах годами.
+        """
         with self.lock:
             cur = self.db.execute("DELETE FROM seen WHERE k LIKE 'ev:%' AND ts<?", (int(time.time()) - keep_days * 86400,))
             self.db.execute("DELETE FROM outbox WHERE created<?", (int(time.time()) - 7 * 86400,))

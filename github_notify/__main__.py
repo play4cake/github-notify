@@ -1,4 +1,4 @@
-"""Commands:
+"""EN: Commands:
   run          watch GitHub and write to Telegram (the default)
   exporter     metrics of the repositories for Prometheus
   dry-run      print the latest events as cards: nothing is sent, nothing is written to the disk
@@ -7,9 +7,21 @@
   weekly-preview [DAYS]
                print the weekly summary (or of the last DAYS days): nothing is sent, nothing is written
   healthcheck  for the healthcheck of the container
-  version"""
+  version
+RU: Команды:
+  run          следить за GitHub и писать в Telegram (по умолчанию)
+  exporter     метрики репозиториев для Prometheus
+  dry-run      показать последние события карточками: ничего не отправляется и не пишется на диск
+  once         один проход и выход
+  send-test    одно тестовое сообщение в Telegram (через шлюз алертов, если он задан)
+  weekly-preview [ДНИ]
+               показать сводку за неделю (или за последние ДНИ дней): ничего не отправляется и не пишется
+  healthcheck  для healthcheck контейнера
+  version
+"""
 from __future__ import annotations
 
+import os
 import re
 import sys
 import urllib.request
@@ -21,6 +33,16 @@ from .logsetup import log, setup
 from .service import Service
 from .state import State
 from .telegram import Telegram, TgError
+
+
+def usage() -> str:
+    """EN: The help (the docstring of this file) in one language: UI_LANG, otherwise the locale.
+    RU: Справка (docstring этого файла) на одном языке: UI_LANG, иначе локаль.
+    """
+    en, ru = __doc__.removeprefix("EN: ").rstrip().split("\nRU: ")
+    env = os.environ.get
+    lang = env("UI_LANG") or env("LC_ALL") or env("LC_MESSAGES") or env("LANG") or ""
+    return ru if lang.strip().lower().startswith("ru") else en
 
 
 def healthcheck(cfg: Config) -> int:
@@ -39,13 +61,13 @@ def plain(msg: render.Msg) -> str:
 def main(argv: list[str]) -> int:
     cmd = argv[0] if argv else "run"
     if cmd in ("-h", "--help", "help"):
-        print(__doc__)
+        print(usage())
         return 0
     if cmd in ("version", "--version"):
         print(__version__)
         return 0
     if cmd not in ("run", "exporter", "dry-run", "once", "send-test", "healthcheck", "weekly-preview"):
-        print(f"unknown command: {cmd}\n{__doc__}", file=sys.stderr)
+        print(f"unknown command: {cmd}\n{usage()}", file=sys.stderr)
         return 2
     cfg = Config.from_env()
     if cmd == "healthcheck":
@@ -56,7 +78,9 @@ def main(argv: list[str]) -> int:
         print("Settings: " + "; ".join(bad), file=sys.stderr)
         return 2
     texts.set_lang(cfg.ui_lang)
-    files = cmd in ("run", "once")               # the other commands write nothing to the disk
+    # EN: the other commands write nothing to the disk
+    # RU: остальные команды ничего не пишут на диск
+    files = cmd in ("run", "once")
     setup(cfg.data_dir if files else "", cfg.log_max_mb, cfg.log_backups, cfg.journal_max_mb, cfg.journal_backups, cfg.log_level)
     gh = GitHub(cfg.github_api, cfg.github_token)
 
@@ -76,7 +100,8 @@ def main(argv: list[str]) -> int:
     tg = None if dry else Telegram(cfg.tg_api, cfg.tg_token, cfg.tg_chat, cfg.tg_thread, gateway_url=cfg.tv_url,
                                    gateway_token=cfg.tv_token, gateway_fallback=cfg.tv_fallback)
     if cmd == "send-test":
-        # no queue here: a gateway that does not answer is an error at once
+        # EN: no queue here: a gateway that does not answer is an error at once
+        # RU: здесь нет очереди: если шлюз не отвечает, это сразу ошибка
         try:
             tg.send(render.test_message().text, None, True, level="info", footer=render.footer(cfg.host_label))
         except TgError as e:
@@ -110,7 +135,8 @@ def main(argv: list[str]) -> int:
                 srv.shutdown()
                 srv.server_close()
     except GHError as e:
-        # without the list of repositories (or with no limit left) there is nothing to show: one line, not a traceback
+        # EN: without the list of repositories (or with no limit left) there is nothing to show: one line, not a traceback
+        # RU: без списка репозиториев (или когда лимит исчерпан) показывать нечего: одна строка, а не traceback
         print(f"{cmd} failed: {e}", file=sys.stderr)
         print(f"requests to GitHub: {gh.requests}; left in this hour: {gh.remaining}", file=sys.stderr)
         return 1
@@ -120,7 +146,9 @@ def main(argv: list[str]) -> int:
 
 
 def cli(argv: list[str]) -> int:
-    """Ctrl+C in a one-shot command (dry-run, weekly-preview, once): exit code 130 without a traceback."""
+    """EN: Ctrl+C in a one-shot command (dry-run, weekly-preview, once): exit code 130 without a traceback.
+    RU: Ctrl+C в разовой команде (dry-run, weekly-preview, once): код возврата 130 без traceback.
+    """
     try:
         return main(argv)
     except KeyboardInterrupt:

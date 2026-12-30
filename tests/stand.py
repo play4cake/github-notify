@@ -1,6 +1,10 @@
-"""A fake GitHub (port 8001) and a fake Telegram (port 8002) for tests of the container. CI starts it, see .github/workflows/ci.yml.
+"""EN: A fake GitHub (port 8001) and a fake Telegram (port 8002) for tests of the container. CI starts it, see .github/workflows/ci.yml.
 
-A new star, a push and a merged PR appear after the first poll. GET http://127.0.0.1:8003 gives the texts that "Telegram" got."""
+   A new star, a push and a merged PR appear after the first poll. GET http://127.0.0.1:8003 gives the texts that "Telegram" got.
+RU: Поддельные GitHub (порт 8001) и Telegram (порт 8002) для тестов контейнера. Запускает CI, см. .github/workflows/ci.yml.
+
+   После первого опроса появляются новая звезда, push и влитый PR. GET http://127.0.0.1:8003 отдаёт тексты, которые получил "Telegram".
+"""
 import json
 import threading
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer

@@ -1,11 +1,13 @@
 version: 2
 updates:
-  # Versions of the GitHub Actions in .github/workflows (they are pinned by commit SHA)
+  # EN: versions of the GitHub Actions in .github/workflows (they are pinned by commit SHA)
+  # RU: версии GitHub Actions в .github/workflows (они закреплены по SHA коммита)
   - package-ecosystem: github-actions
     directory: /
     schedule:
       interval: monthly
-  # The base image in the Dockerfile
+  # EN: The base image in the Dockerfile
+  # RU: Базовый образ в Dockerfile
   - package-ecosystem: docker
     directory: /
     schedule:
