@@ -115,7 +115,16 @@ Total: 🟣 PRs merged 78 · ⭐ 12 · 👥 3 · 🟩 contributions in a year 64
 
 </details>
 
-PRs and issues are counted by the GitHub search (in all repositories, not only yours), comments, pushes and releases by the events of your repositories, stars and followers by the difference with the snapshot of the last week, contributions through GraphQL (as in the calendar of your profile). What GitHub did not give is left out of the message, it is not shown as a zero. The first start only remembers the starting point. If the service was stopped at the time of the summary, the summary comes at the start, for the whole missed period. `WEEKLY_AT=off` turns it off. To see it now: `docker compose run --rm github-notify weekly-preview` (or `weekly-preview 30` for 30 days), nothing is sent.
+Where the numbers come from:
+
+- PRs and issues: the GitHub search, in all repositories, not only yours.
+- Comments, pushes and releases: the events of your repositories.
+- Stars and followers: the difference with the snapshot of the last week.
+- Contributions: GraphQL, as in the calendar of your profile.
+
+What GitHub did not give is left out of the message, it is not shown as a zero. The first start only remembers the starting point. If the service was stopped at the time of the summary, the summary comes at the start, for the whole missed period. `WEEKLY_AT=off` turns it off.
+
+To see it now: `docker compose run --rm github-notify weekly-preview` (or `weekly-preview 30` for 30 days), nothing is sent.
 
 <a id="en-what-you-need"></a>
 ## 📦 What you need
@@ -160,7 +169,12 @@ Messages about mentions and review requests in other people's repositories need 
 git clone https://github.com/play4cake/github-notify.git
 cd github-notify
 cp .env.example .env && chmod 600 .env
-nano .env                          # login, token, bot, chat
+nano .env
+```
+
+In `.env` set your login, the token, the bot, the chat and the language of the messages: `UI_LANG=en` or `UI_LANG=ru`. Then start the service:
+
+```sh
 docker compose up -d --build
 ```
 
@@ -174,7 +188,13 @@ docker compose run --rm github-notify dry-run
 
 **Ready image.** Each release is also published to the GitHub Container Registry: `ghcr.io/play4cake/github-notify:<version>` (and `:latest`). No login is needed. To skip the build, pull it (`docker pull ghcr.io/play4cake/github-notify:1.4.2` or `podman pull …`) and use that name instead of the locally built `github-notify` image, in `compose.yaml` (`image:`, without `--build`) or in the commands below.
 
-**Signed image.** Since 1.4.2 every published image carries a signed build provenance attestation (SLSA): it proves that the image was built by this repository's release workflow from the tagged commit. To check it, run `gh attestation verify oci://ghcr.io/play4cake/github-notify:1.4.2 --repo play4cake/github-notify` (GitHub CLI; the image digest is checked against the attestation).
+**Signed image.** Since 1.4.2 every published image has a signed build provenance attestation (SLSA). It proves that the release workflow of this repository built the image from the tagged commit. Check it with GitHub CLI:
+
+```sh
+gh attestation verify oci://ghcr.io/play4cake/github-notify:1.4.2 --repo play4cake/github-notify
+```
+
+The command compares the image digest with the attestation.
 
 <a id="en-podman"></a>
 ## 🦭 Or with Podman
@@ -192,29 +212,54 @@ systemctl daemon-reload && systemctl start github-notify
 <a id="en-podman-compose"></a>
 ## 🦭 Or with Podman compose
 
-The same `compose.yaml`. `podman compose` runs docker-compose or podman-compose, whichever is installed. With docker-compose, start the Podman socket first. The image is built by `podman build`, so the build does not depend on the provider; `--format docker` keeps the health check of the image (the OCI format has none):
+The same `compose.yaml`. `podman compose` runs docker-compose or podman-compose, whichever is installed. With docker-compose, start the Podman socket first. As root:
 
 ```sh
-systemctl enable --now podman.socket      # rootful; rootless: systemctl --user enable --now podman.socket
+systemctl enable --now podman.socket
+```
+
+Without root:
+
+```sh
+systemctl --user enable --now podman.socket
+```
+
+Fill in the settings, build the image and start the service:
+
+```sh
 cp .env.example .env && chmod 600 .env
 nano .env
 podman build --format docker -t github-notify .
 podman compose up -d
-podman compose --profile metrics up -d      # and the exporter
+```
+
+The image is built by `podman build`, so the build does not depend on the provider. `--format docker` keeps the health check of the image (the OCI format has none).
+
+To start the exporter too:
+
+```sh
+podman compose --profile metrics up -d
 ```
 
 <a id="en-docker-run"></a>
 ## 🐳 Or with Docker, without compose
 
+Build the image and look at the cards first, nothing is sent:
+
 ```sh
 docker build -t github-notify .
+docker run --rm --env-file .env github-notify dry-run
+```
+
+Start the service:
+
+```sh
 docker volume create github-notify-data
 docker run -d --name github-notify --restart unless-stopped --env-file .env \
   -v github-notify-data:/data -p 127.0.0.1:9886:8080 \
   --read-only --cap-drop ALL --security-opt no-new-privileges --memory 128m --pids-limit 64 \
   --log-opt max-size=2m --log-opt max-file=3 \
   github-notify
-docker run --rm --env-file .env github-notify dry-run      # the cards, nothing is sent
 ```
 
 Metrics for Prometheus, optional. The same image, it never sees the token of the bot:
@@ -253,7 +298,9 @@ Podman builds images in the OCI format, which has no health check, so it is give
 <a id="en-dashboard"></a>
 ## 📊 Dashboard for Grafana
 
-Stars, forks, traffic, CI, releases and security alerts of all your repositories. GitHub keeps views and clones only for 14 days, Prometheus keeps them as long as you want. The row "Activity and achievements" shows your merged and all pull requests, issues and contributions in a year on all of GitHub (`github_user_pull_requests`, `github_user_issues_opened`, `github_user_contributions_year`) and the progress of the Pull Shark achievement (`github_user_achievement_tier`, `github_user_achievement_next`). The exporter counts them every 30 minutes; contributions need a token, without one only the search works.
+Stars, forks, traffic, CI, releases and security alerts of all your repositories. GitHub keeps views and clones only for 14 days, Prometheus keeps them as long as you want.
+
+The row "Activity and achievements" shows your merged and all pull requests, issues and contributions in a year on all of GitHub (`github_user_pull_requests`, `github_user_issues_opened`, `github_user_contributions_year`) and the progress of the Pull Shark achievement (`github_user_achievement_tier`, `github_user_achievement_next`). The exporter counts them every 30 minutes; contributions need a token, without one only the search works.
 
 <p align="center"><img src="docs/dashboard-en.png" alt="Dashboard with GitHub repositories" width="100%"></p>
 
@@ -292,18 +339,36 @@ They are in `.env`, with Podman in `/etc/github-notify.env`. After a change: `do
 | `STARTUP_MESSAGE` | `1` | `0` = quiet start |
 | `LOG_LEVEL` | `INFO` | `DEBUG` shows every event |
 
-**An optional alert gateway.** If several of your services write to Telegram, they may send through one gateway of your own. With `TV_URL` and `TV_TOKEN` set, every message goes to `POST {TV_URL}/v1/send` with the header `Authorization: Bearer {TV_TOKEN}` and the JSON `{"service": "github-notify", "text": …, "level": "info" | "warn" | "crit", "silent": …, "ts": …, "reply_markup": …}`; the text is Telegram HTML without the signature, the gateway signs the message itself. Security alerts are `crit`, summaries and the start message are `info`, the rest is `warn`. The answers: `2xx` = sent; `400` or `413` = the message is dropped; `401` or `403` (the key is refused) = the bot sends it at once; no answer, `429` or `5xx` = the message waits in the queue, and after `TV_FALLBACK_AFTER` seconds the bot sends it with the note "⚠️ bypassed the gateway". With a gateway the bot is optional: without `TG_BOT_TOKEN` and `TG_CHAT_ID` messages wait for the gateway. Without `TV_*` nothing changes, the bot sends everything as before.
+**An optional alert gateway.** If several of your services write to Telegram, they may send through one gateway of your own. With `TV_URL` and `TV_TOKEN` set, every message goes to `POST {TV_URL}/v1/send` with the header `Authorization: Bearer {TV_TOKEN}` and the JSON `{"service": "github-notify", "text": …, "level": "info" | "warn" | "crit", "silent": …, "ts": …, "reply_markup": …}`.
+
+- The text is Telegram HTML without the signature, the gateway signs the message itself.
+- `level`: security alerts are `crit`, summaries and the start message are `info`, the rest is `warn`.
+
+What the answers of the gateway mean:
+
+- `2xx`: the message is sent.
+- `400` or `413`: the message is dropped.
+- `401` or `403` (the key is refused): the bot sends the message at once.
+- No answer, `429` or `5xx`: the message waits in the queue, and after `TV_FALLBACK_AFTER` seconds the bot sends it with the note "⚠️ bypassed the gateway".
+
+With a gateway the bot is optional: without `TG_BOT_TOKEN` and `TG_CHAT_ID` messages wait for the gateway. Without `TV_*` the bot sends everything.
 
 <a id="en-commands"></a>
 ## 🛠️ Commands
 
 ```sh
-docker compose run --rm github-notify send-test     # test message
-docker compose run --rm github-notify dry-run       # cards in the console
-docker compose run --rm github-notify weekly-preview    # the weekly summary in the console, nothing is sent
+docker compose run --rm github-notify send-test
+docker compose run --rm github-notify dry-run
+docker compose run --rm github-notify weekly-preview
+curl -s http://127.0.0.1:9886/status
 docker compose logs -f github-notify
-curl -s http://127.0.0.1:9886/status                # what works and what is turned off
 ```
+
+- `send-test`: send a test message.
+- `dry-run`: print the cards to the console, nothing is sent.
+- `weekly-preview`: print the weekly summary to the console, nothing is sent.
+- `/status`: what works and what is turned off.
+- `logs -f`: follow the log.
 
 With Podman: `podman exec github-notify python -m github_notify send-test`, `journalctl -u github-notify -f`.
 
@@ -324,9 +389,16 @@ With Podman: `podman exec github-notify python -m github_notify send-test`, `jou
 <a id="en-remove"></a>
 ## 🧹 Update and remove
 
+Update. Settings and data stay:
+
 ```sh
-git pull && docker compose up -d --build               # update, settings and data stay
-docker compose --profile metrics down -v               # remove with the data
+git pull && docker compose up -d --build
+```
+
+Remove together with the data:
+
+```sh
+docker compose --profile metrics down -v
 ```
 
 <a id="en-problems"></a>
@@ -427,7 +499,16 @@ Found a bug? Open an [issue](https://github.com/play4cake/github-notify/issues),
 
 </details>
 
-PR и issues считает поиск GitHub (во всех репозиториях, не только ваших), комментарии, push и релизы — события ваших репозиториев, звёзды и подписчиков — разница со снимком прошлой недели, вклад — GraphQL (как календарь в профиле). Чего GitHub не отдал, того в сообщении нет, нулём оно не показывается. Первый запуск только запоминает точку отсчёта. Если в момент сводки сервис стоял, она придёт при запуске, за весь пропущенный период. `WEEKLY_AT=off` выключает сводку. Посмотреть сейчас: `docker compose run --rm github-notify weekly-preview` (или `weekly-preview 30` за 30 дней), ничего не отправляется.
+Откуда берутся числа:
+
+- PR и issues: поиск GitHub, во всех репозиториях, не только ваших.
+- Комментарии, push и релизы: события ваших репозиториев.
+- Звёзды и подписчики: разница со снимком прошлой недели.
+- Вклад: GraphQL, как в календаре профиля.
+
+Чего GitHub не отдал, того в сообщении нет, нулём оно не показывается. Первый запуск только запоминает точку отсчёта. Если в момент сводки сервис стоял, она придёт при запуске, за весь пропущенный период. `WEEKLY_AT=off` выключает сводку.
+
+Посмотреть сейчас: `docker compose run --rm github-notify weekly-preview` (или `weekly-preview 30` за 30 дней), ничего не отправляется.
 
 <a id="ru-what-you-need"></a>
 ## 📦 Что нужно
@@ -472,7 +553,12 @@ PR и issues считает поиск GitHub (во всех репозитор�
 git clone https://github.com/play4cake/github-notify.git
 cd github-notify
 cp .env.example .env && chmod 600 .env
-nano .env                          # логин, токен, бот, чат, UI_LANG=ru
+nano .env
+```
+
+В `.env` укажите логин, токен, бота, чат и язык сообщений: `UI_LANG=ru` или `UI_LANG=en`. Потом запустите сервис:
+
+```sh
 docker compose up -d --build
 ```
 
@@ -484,9 +570,15 @@ docker compose run --rm github-notify dry-run
 
 <p align="center"><img src="docs/terminal-start.svg" alt="Анимированный терминал: dry-run печатает карточку pull request, docker compose запускает сервис, журнал первого запуска" width="90%"><br><sub><code>dry-run</code>, потом первый запуск: старые события только запоминаются. Данные вымышленные. Статичный кадр: <a href="docs/terminal-start.png">terminal-start.png</a>.</sub></p>
 
-**Готовый образ.** Каждый релиз публикуется и в GitHub Container Registry: `ghcr.io/play4cake/github-notify:<версия>` (и `:latest`). Входить в реестр не нужно. Чтобы не собирать образ, скачайте его (`docker pull ghcr.io/play4cake/github-notify:1.4.2` или `podman pull …`) и подставьте это имя вместо собранного локально `github-notify` — в `compose.yaml` (`image:`, без `--build`) или в командах ниже.
+**Готовый образ.** Каждый релиз публикуется и в GitHub Container Registry: `ghcr.io/play4cake/github-notify:<версия>` (и `:latest`). Входить в реестр не нужно. Чтобы не собирать образ, скачайте его (`docker pull ghcr.io/play4cake/github-notify:1.4.2` или `podman pull …`) и подставьте это имя вместо собранного локально `github-notify` в `compose.yaml` (`image:`, без `--build`) или в командах ниже.
 
-**Подпись образа.** Начиная с 1.4.2 у каждого опубликованного образа есть подписанная аттестация происхождения сборки (SLSA): она подтверждает, что образ собран процессом релиза этого репозитория из коммита с тегом. Проверка: `gh attestation verify oci://ghcr.io/play4cake/github-notify:1.4.2 --repo play4cake/github-notify` (GitHub CLI; дайджест образа сверяется с аттестацией).
+**Подпись образа.** С версии 1.4.2 у каждого опубликованного образа есть подписанная аттестация сборки (SLSA). Она подтверждает, что образ собран процессом релиза этого репозитория из коммита с тегом. Проверка через GitHub CLI:
+
+```sh
+gh attestation verify oci://ghcr.io/play4cake/github-notify:1.4.2 --repo play4cake/github-notify
+```
+
+Команда сверяет дайджест образа с аттестацией.
 
 <a id="ru-podman"></a>
 ## 🦭 Или с Podman
@@ -504,29 +596,54 @@ systemctl daemon-reload && systemctl start github-notify
 <a id="ru-podman-compose"></a>
 ## 🦭 Или с Podman compose
 
-Тот же `compose.yaml`. `podman compose` запускает docker-compose или podman-compose — какой установлен. Для docker-compose сначала включите сокет Podman. Образ собирает `podman build`, поэтому сборка не зависит от провайдера; `--format docker` сохраняет проверку здоровья из образа (в формате OCI её нет):
+Тот же `compose.yaml`. `podman compose` запускает docker-compose или podman-compose, смотря какой установлен. Для docker-compose сначала включите сокет Podman. От root:
 
 ```sh
-systemctl enable --now podman.socket      # rootful; rootless: systemctl --user enable --now podman.socket
+systemctl enable --now podman.socket
+```
+
+Без root:
+
+```sh
+systemctl --user enable --now podman.socket
+```
+
+Заполните настройки, соберите образ и запустите сервис:
+
+```sh
 cp .env.example .env && chmod 600 .env
 nano .env
 podman build --format docker -t github-notify .
 podman compose up -d
-podman compose --profile metrics up -d      # и экспортер
+```
+
+Образ собирает `podman build`, поэтому сборка не зависит от провайдера. `--format docker` сохраняет проверку здоровья из образа (в формате OCI её нет).
+
+Запустить ещё и экспортер:
+
+```sh
+podman compose --profile metrics up -d
 ```
 
 <a id="ru-docker-run"></a>
 ## 🐳 Или с Docker без compose
 
+Соберите образ и сначала посмотрите на карточки, ничего не отправляется:
+
 ```sh
 docker build -t github-notify .
+docker run --rm --env-file .env github-notify dry-run
+```
+
+Запустите сервис:
+
+```sh
 docker volume create github-notify-data
 docker run -d --name github-notify --restart unless-stopped --env-file .env \
   -v github-notify-data:/data -p 127.0.0.1:9886:8080 \
   --read-only --cap-drop ALL --security-opt no-new-privileges --memory 128m --pids-limit 64 \
   --log-opt max-size=2m --log-opt max-file=3 \
   github-notify
-docker run --rm --env-file .env github-notify dry-run      # карточки, ничего не отправляется
 ```
 
 Метрики для Prometheus, по желанию. Тот же образ, токен бота он не видит:
@@ -565,7 +682,9 @@ Podman собирает образы в формате OCI, где нет про
 <a id="ru-dashboard"></a>
 ## 📊 Дашборд для Grafana
 
-Звёзды, форки, трафик, CI, релизы и алерты безопасности всех ваших репозиториев. GitHub хранит просмотры и клоны только 14 дней, а Prometheus столько, сколько вы захотите. Ряд «Активность и достижения» показывает ваши влитые и все pull request'ы, issues и вклад за год по всему GitHub (`github_user_pull_requests`, `github_user_issues_opened`, `github_user_contributions_year`) и прогресс достижения Pull Shark (`github_user_achievement_tier`, `github_user_achievement_next`). Экспортер считает их раз в 30 минут; для вклада нужен токен, без него работает только поиск.
+Звёзды, форки, трафик, CI, релизы и алерты безопасности всех ваших репозиториев. GitHub хранит просмотры и клоны только 14 дней, а Prometheus столько, сколько вы захотите.
+
+Ряд «Активность и достижения» показывает ваши влитые и все pull request'ы, issues и вклад за год по всему GitHub (`github_user_pull_requests`, `github_user_issues_opened`, `github_user_contributions_year`) и прогресс достижения Pull Shark (`github_user_achievement_tier`, `github_user_achievement_next`). Экспортер считает их раз в 30 минут; для вклада нужен токен, без него работает только поиск.
 
 <p align="center"><img src="docs/dashboard-ru.png" alt="Дашборд с репозиториями GitHub" width="100%"></p>
 
@@ -596,26 +715,44 @@ Podman собирает образы в формате OCI, где нет про
 | `WATCH_CI`, `WATCH_ALERTS`, `WATCH_FOLLOWERS` | `1` | `0` отключает эту часть |
 | `NOTIFY_CI_SUCCESS` | `0` | `1` = писать и об успешном CI |
 | `MAX_PER_PASS` | `15` | если сообщений больше, лишние станут одной сводкой |
-| `LATE_AFTER` | `1800` | событию больше стольких секунд — строка 🕓 «Запоздало», `0` = выключить |
+| `LATE_AFTER` | `1800` | если событие старше стольких секунд, в карточке будет строка 🕓 «Запоздало», `0` = выключить |
 | `WEEKLY_AT` | `sun 12:00` | сводка за неделю: день (`mon`…`sun`) и время, `off` = не присылать |
-| `WEEKLY_TZ` | `+00:00` | смещение от UTC для `WEEKLY_AT` и дат в сводке, например `+03:00` |
+| `WEEKLY_TZ` | `+00:00` | смещение от UTC для `WEEKLY_AT` и дат в сводке, например `+02:00` |
 | `TV_URL`, `TV_TOKEN` | | необязательный шлюз алертов, см. ниже |
-| `TV_FALLBACK_AFTER` | `600` | шлюз не отвечает дольше стольких секунд — сообщение уходит напрямую ботом |
+| `TV_FALLBACK_AFTER` | `600` | если шлюз не отвечает дольше стольких секунд, сообщение отправляет сам бот |
 | `STARTUP_MESSAGE` | `1` | `0` = не писать о запуске |
 | `LOG_LEVEL` | `INFO` | `DEBUG` показывает каждое событие |
 
-**Необязательный шлюз алертов.** Если в Telegram пишут несколько ваших сервисов, они могут слать через один свой шлюз. Когда заданы `TV_URL` и `TV_TOKEN`, каждое сообщение уходит `POST {TV_URL}/v1/send` с заголовком `Authorization: Bearer {TV_TOKEN}` и JSON `{"service": "github-notify", "text": …, "level": "info" | "warn" | "crit", "silent": …, "ts": …, "reply_markup": …}`; текст — Telegram HTML без подписи, подпись ставит шлюз. Алерты безопасности — `crit`, сводки и сообщение о запуске — `info`, остальное — `warn`. Ответы: `2xx` — отправлено; `400` или `413` — сообщение выбрасывается; `401` или `403` (ключ не принят) — его сразу отправляет бот; нет ответа, `429` или `5xx` — сообщение ждёт в очереди, а через `TV_FALLBACK_AFTER` секунд его отправляет бот с пометкой «⚠️ мимо шлюза». Со шлюзом бот не обязателен: без `TG_BOT_TOKEN` и `TG_CHAT_ID` сообщения ждут шлюз. Без `TV_*` ничего не меняется, всё отправляет бот, как раньше.
+**Необязательный шлюз алертов.** Если в Telegram пишут несколько ваших сервисов, они могут слать через один свой шлюз. Когда заданы `TV_URL` и `TV_TOKEN`, каждое сообщение уходит `POST {TV_URL}/v1/send` с заголовком `Authorization: Bearer {TV_TOKEN}` и JSON `{"service": "github-notify", "text": …, "level": "info" | "warn" | "crit", "silent": …, "ts": …, "reply_markup": …}`.
+
+- Текст передаётся как Telegram HTML без подписи, подпись ставит сам шлюз.
+- `level`: у алертов безопасности `crit`, у сводок и сообщения о запуске `info`, у остального `warn`.
+
+Что значат ответы шлюза:
+
+- `2xx`: сообщение отправлено.
+- `400` или `413`: сообщение выбрасывается.
+- `401` или `403` (ключ не принят): сообщение сразу отправляет бот.
+- Нет ответа, `429` или `5xx`: сообщение ждёт в очереди, а через `TV_FALLBACK_AFTER` секунд его отправляет бот с пометкой «⚠️ мимо шлюза».
+
+Со шлюзом бот не обязателен: без `TG_BOT_TOKEN` и `TG_CHAT_ID` сообщения ждут шлюз. Без `TV_*` всё отправляет бот.
 
 <a id="ru-commands"></a>
 ## 🛠️ Команды
 
 ```sh
-docker compose run --rm github-notify send-test     # тестовое сообщение
-docker compose run --rm github-notify dry-run       # карточки в консоли
-docker compose run --rm github-notify weekly-preview    # сводка за неделю в консоли, ничего не отправляется
+docker compose run --rm github-notify send-test
+docker compose run --rm github-notify dry-run
+docker compose run --rm github-notify weekly-preview
+curl -s http://127.0.0.1:9886/status
 docker compose logs -f github-notify
-curl -s http://127.0.0.1:9886/status                # что работает и что отключено
 ```
+
+- `send-test`: отправить тестовое сообщение.
+- `dry-run`: показать карточки в консоли, ничего не отправляется.
+- `weekly-preview`: показать сводку за неделю в консоли, ничего не отправляется.
+- `/status`: что работает и что отключено.
+- `logs -f`: следить за логом.
 
 С Podman: `podman exec github-notify python -m github_notify send-test`, `journalctl -u github-notify -f`.
 
@@ -636,9 +773,16 @@ curl -s http://127.0.0.1:9886/status                # что работает и
 <a id="ru-remove"></a>
 ## 🧹 Обновить и удалить
 
+Обновить. Настройки и данные останутся:
+
 ```sh
-git pull && docker compose up -d --build               # обновить, настройки и данные останутся
-docker compose --profile metrics down -v               # удалить вместе с данными
+git pull && docker compose up -d --build
+```
+
+Удалить вместе с данными:
+
+```sh
+docker compose --profile metrics down -v
 ```
 
 <a id="ru-problems"></a>
