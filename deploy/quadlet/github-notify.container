@@ -1,4 +1,9 @@
-# github-notify for Podman (Quadlet, rootful). Install:
+# EN: github-notify for Podman (Quadlet, rootful). Install:
+#   podman build -t localhost/github-notify .
+#   install -m 600 .env.example /etc/github-notify.env && nano /etc/github-notify.env
+#   install -m 644 deploy/quadlet/github-notify.container /etc/containers/systemd/
+#   systemctl daemon-reload && systemctl start github-notify
+# RU: github-notify для Podman (Quadlet, от root). Установка:
 #   podman build -t localhost/github-notify .
 #   install -m 600 .env.example /etc/github-notify.env && nano /etc/github-notify.env
 #   install -m 644 deploy/quadlet/github-notify.container /etc/containers/systemd/
@@ -14,7 +19,7 @@ Image=localhost/github-notify:latest
 Pull=never
 EnvironmentFile=/etc/github-notify.env
 Volume=github-notify-data:/data
-# status and metrics, only on this host
+# status and metrics, only on this host · состояние и метрики, только на этом хосте
 PublishPort=127.0.0.1:9886:8080
 DropCapability=ALL
 NoNewPrivileges=true

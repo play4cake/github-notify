@@ -1,4 +1,6 @@
-"""A stop signal during a network request, and weekly-preview without a traceback."""
+"""EN: A stop signal during a network request, and weekly-preview without a traceback.
+RU: Сигнал остановки во время сетевого запроса и weekly-preview без traceback.
+"""
 import io
 import os
 import signal
@@ -23,11 +25,15 @@ from github_notify.state import State
 from .fakes import FakeGH
 from .test_weekly import COUNTS, R1, ev, gql, search_route
 
-ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))      # the folder with github_notify
+# EN: the folder with github_notify
+# RU: папка, где лежит github_notify
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
 
 class Hang(BaseHTTPRequestHandler):
-    """A GitHub that takes the request and says nothing for 30 s (longer than the stop timeout of a container)."""
+    """EN: A GitHub that takes the request and says nothing for 30 s (longer than the stop timeout of a container).
+    RU: GitHub, который принимает запрос и молчит 30 с (дольше таймаута остановки контейнера).
+    """
     def log_message(self, *a): pass
 
     def do_GET(self):
@@ -67,7 +73,7 @@ class StopDuringRequest(unittest.TestCase):
             while not self.srv.hits and time.time() - t0 < 10:
                 time.sleep(0.05)
             self.assertTrue(self.srv.hits, "the process never asked GitHub")
-            time.sleep(0.2)                                      # surely inside the wait for the answer
+            time.sleep(0.2)  # surely inside the wait for the answer · точно внутри ожидания ответа
             t1 = time.time()
             p.send_signal(signal.SIGTERM)
             out, _ = p.communicate(timeout=8)
@@ -80,7 +86,9 @@ class StopDuringRequest(unittest.TestCase):
     def test_run_stops_at_once(self):
         rc, out, took = self.stop_while_hanging("run")
         self.assertEqual(rc, 0, out)
-        self.assertLess(took, 3, out)                            # before: the timeout of the request (15 s) and the rest of the pass
+        # EN: before: the timeout of the request (15 s) and the rest of the pass
+        # RU: раньше: таймаут запроса (15 с) и остаток прохода
+        self.assertLess(took, 3, out)
         self.assertIn("stopped", out)
         self.assertNotIn("Traceback", out)
 
@@ -113,7 +121,7 @@ class WeeklyPreviewErrors(unittest.TestCase):
     def test_search_down_summary_without_that_line(self):
         self.gh.routes["/search/issues"] = (503, {"message": "unavailable"}, {})
         svc = self.service()
-        m = svc.weekly_preview(7)                                # before: GHError and a traceback
+        m = svc.weekly_preview(7)  # before: GHError and a traceback · раньше: GHError и traceback
         self.assertIn("GitHub this week", m.text)
         self.assertIn("Pushes: 1", m.text)
         self.assertNotIn("PRs merged", m.text)

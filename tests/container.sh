@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
-# Builds the image and runs both services against a fake GitHub and a fake Telegram. Needs Docker, writes .env in this folder.
+# EN: Builds the image and runs both services against a fake GitHub and a fake Telegram. Needs Docker, writes .env in this folder.
+# RU: Собирает образ и запускает обе службы с поддельными GitHub и Telegram. Нужен Docker, пишет .env в эту папку.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 [ ! -e .env ] || { echo ".env exists, it would be lost"; exit 1; }
@@ -23,7 +24,9 @@ TG_API_URL=http://stand:8002
 HOST_LABEL=my-host
 POLL_INTERVAL=10
 ENV
-unset GITHUB_API_URL GITHUB_TOKEN      # GitHub Actions sets them, and they are stronger than .env
+# EN: GitHub Actions sets them, and they are stronger than .env
+# RU: их задаёт GitHub Actions, и они сильнее .env
+unset GITHUB_API_URL GITHUB_TOKEN
 docker compose --profile metrics build --quiet
 docker compose --profile metrics create
 docker run -d --name stand --network "$(docker inspect github-notify -f '{{range $k, $v := .NetworkSettings.Networks}}{{$k}}{{end}}')" \
@@ -52,7 +55,8 @@ done
 ! docker exec github-exporter env | grep -E '^TG_' || { echo "FAIL: the exporter has the token of the bot"; exit 1; }
 ! docker compose --profile metrics logs | grep -E 'not-a-(token|bot)' || { echo "FAIL: a token in the logs"; exit 1; }
 
-# a restart sends nothing twice; a stop is quick (no SIGKILL after the 10 s timeout) and clean (exit code 0)
+# EN: a restart sends nothing twice; a stop is quick (no SIGKILL after the 10 s timeout) and clean (exit code 0)
+# RU: перезапуск ничего не отправляет дважды; остановка быстрая (без SIGKILL после таймаута 10 с) и чистая (код возврата 0)
 for c in github-notify github-exporter; do
   start=$(date +%s); docker compose --profile metrics stop "$c"; took=$(($(date +%s) - start))
   [ "$took" -lt 5 ] || { echo "FAIL: the stop of $c took $took s"; exit 1; }

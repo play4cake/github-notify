@@ -1,4 +1,7 @@
-# Metrics for Prometheus, optional. The image and the settings are the same as in github-notify.container:
+# EN: Metrics for Prometheus, optional. The image and the settings are the same as in github-notify.container:
+#   install -m 644 deploy/quadlet/github-exporter.container /etc/containers/systemd/
+#   systemctl daemon-reload && systemctl start github-exporter
+# RU: Метрики для Prometheus, необязательно. Образ и настройки те же, что в github-notify.container:
 #   install -m 644 deploy/quadlet/github-exporter.container /etc/containers/systemd/
 #   systemctl daemon-reload && systemctl start github-exporter
 [Unit]
@@ -12,7 +15,7 @@ Image=localhost/github-notify:latest
 Pull=never
 Exec=exporter
 EnvironmentFile=/etc/github-notify.env
-# it does not need the bot or the alert gateway
+# it does not need the bot or the alert gateway · бот и шлюз алертов ему не нужны
 Environment=TG_BOT_TOKEN=
 Environment=TG_CHAT_ID=
 Environment=TV_TOKEN=

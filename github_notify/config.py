@@ -1,4 +1,6 @@
-"""Settings from environment variables. Secrets come only from here, there are none in the code."""
+"""EN: Settings from environment variables. Secrets come only from here, there are none in the code.
+RU: Настройки из переменных окружения. Секреты берутся только отсюда, в коде их нет.
+"""
 from __future__ import annotations
 
 import os
@@ -11,7 +13,9 @@ DAYS = ("mon", "tue", "wed", "thu", "fri", "sat", "sun")
 
 
 def _weekly(v: str | None) -> tuple[int, int, int] | None:
-    """WEEKLY_AT "sun 12:00" -> (day of the week 0..6, hour, minute); off or empty -> None."""
+    """EN: WEEKLY_AT "sun 12:00" -> (day of the week 0..6, hour, minute); off or empty -> None.
+    RU: WEEKLY_AT "sun 12:00" -> (день недели 0..6, час, минута); off или пусто -> None.
+    """
     v = (v or "").strip().lower()
     if v in ("", "off", "0", "no"):
         return None
@@ -22,7 +26,9 @@ def _weekly(v: str | None) -> tuple[int, int, int] | None:
 
 
 def _offset(v: str | None) -> int:
-    """WEEKLY_TZ "+02:00" -> the offset in seconds. An offset and not a zone name: the alpine image has no tzdata."""
+    """EN: WEEKLY_TZ "+02:00" -> the offset in seconds. An offset and not a zone name: it needs no time zone files.
+    RU: WEEKLY_TZ "+02:00" -> сдвиг в секундах. Сдвиг, а не имя пояса: ему не нужны файлы часовых поясов.
+    """
     m = re.fullmatch(r"([+-])(\d{1,2}):?(\d{2})?", (v or "+00:00").strip())
     if not m or int(m.group(2)) > 14 or int(m.group(3) or 0) > 59:
         raise SystemExit(f"WEEKLY_TZ: an offset like +02:00 is needed, not {v!r}")
@@ -51,7 +57,9 @@ class Config:
     github_token: str = field(default="", repr=False)
     github_user: str = ""
     github_api: str = "https://api.github.com"
-    repos: list[str] = field(default_factory=list)          # empty = all repositories of the user
+    # EN: empty = all repositories of the user
+    # RU: пусто = все репозитории пользователя
+    repos: list[str] = field(default_factory=list)
     exclude_repos: list[str] = field(default_factory=list)
 
     tg_token: str = field(default="", repr=False)
@@ -60,26 +68,37 @@ class Config:
     tg_api: str = "https://api.telegram.org"
     host_label: str = ""
     ui_lang: str = "en"
-    # optional alert gateway: POST {TV_URL}/v1/send with the key TV_TOKEN; without them the bot above is used
+    # EN: optional alert gateway: POST {TV_URL}/v1/send with the key TV_TOKEN; without them the bot above is used
+    # RU: необязательный шлюз алертов: POST {TV_URL}/v1/send с ключом TV_TOKEN; без них работает бот выше
     tv_url: str = ""
     tv_token: str = field(default="", repr=False)
-    tv_fallback: int = 600               # the gateway is down longer (s) -> the message goes to the bot directly
+    # EN: the gateway is down longer (s) -> the message goes to the bot directly
+    # RU: шлюз недоступен дольше (с) -> сообщение идёт напрямую через бота
+    tv_fallback: int = 600
 
     poll_interval: int = 60
     repos_every: int = 600
     followers_every: int = 600
     alerts_every: int = 1800
-    own_activity: str = "quiet"          # quiet = no sound | all = like the others | off = no messages
+    # EN: quiet = no sound | all = like the others | off = no messages
+    # RU: quiet = без звука | all = как остальные | off = без сообщений
+    own_activity: str = "quiet"
     ignore_actors: list[str] = field(default_factory=lambda: ["github-actions[bot]"])
     watch_ci: bool = True
     watch_alerts: bool = True
     watch_followers: bool = True
-    watch_notifications: str = "auto"    # auto | on | off
+    watch_notifications: str = "auto"    # one of: auto | on | off · одно из: auto | on | off
     notify_ci_success: bool = False
     max_per_pass: int = 15
-    late_after: int = 1800               # older event (s) -> "late" line in the message; 0 = off
-    weekly_at: tuple | None = (6, 12, 0)  # weekly summary: (day 0=Monday..6=Sunday, hour, minute) or None
-    weekly_tz: int = 0                   # offset from UTC for WEEKLY_AT and the dates in the summary, seconds
+    # EN: older event (s) -> "late" line in the message; 0 = off
+    # RU: событие старше (с) -> строка «с опозданием» в сообщении; 0 = выключено
+    late_after: int = 1800
+    # EN: weekly summary: (day 0=Monday..6=Sunday, hour, minute) or None
+    # RU: сводка за неделю: (день 0=понедельник..6=воскресенье, час, минута) или None
+    weekly_at: tuple | None = (6, 12, 0)
+    # EN: offset from UTC for WEEKLY_AT and the dates in the summary, seconds
+    # RU: сдвиг от UTC для WEEKLY_AT и дат в сводке, секунды
+    weekly_tz: int = 0
     startup_message: bool = True
 
     data_dir: str = "/data"
@@ -99,7 +118,9 @@ class Config:
         self.exclude_repos = [x.lower() for x in self.exclude_repos]
 
     def wanted(self, full_name: str) -> bool:
-        """Is the repository allowed by GITHUB_REPOS and EXCLUDE_REPOS. Both take "name" and "owner/name", in any case."""
+        """EN: Is the repository allowed by GITHUB_REPOS and EXCLUDE_REPOS. Both take "name" and "owner/name", in any case.
+        RU: Разрешён ли репозиторий в GITHUB_REPOS и EXCLUDE_REPOS. Обе принимают "name" и "owner/name", в любом регистре.
+        """
         names = {full_name.lower(), full_name.lower().rpartition("/")[2]}
         return not names & set(self.exclude_repos) and (not self.repos or bool(names & set(self.repos)))
 
@@ -107,7 +128,9 @@ class Config:
         return [r for r in items if (r.get("owner") or {}).get("login", "").lower() == self.github_user.lower()]
 
     def unknown(self, items: list[dict]) -> list[str]:
-        """Names from the settings that match no repository: a mistake there would be silent, and the repository not excluded."""
+        """EN: Names from the settings that match no repository: a mistake there would be silent, and the repository not excluded.
+        RU: Имена из настроек, которым не соответствует ни один репозиторий: иначе ошибка осталась бы незаметной, а репозиторий не исключённым.
+        """
         have = {x for r in items for x in (r["full_name"].lower(), r["name"].lower())}
         return [x for x in self.repos + self.exclude_repos if x not in have]
 
@@ -116,7 +139,9 @@ class Config:
         e = os.environ if env is None else env
 
         def g(name: str, default: str = "") -> str:
-            return (e.get(name) or "").strip() or default      # an empty value in the file = the default
+            # EN: an empty value in the file = the default
+            # RU: пустое значение в файле = по умолчанию
+            return (e.get(name) or "").strip() or default
 
         def num(name: str, default: int, lo: int = 0) -> int:
             return _int(name, g(name), default, lo)
@@ -189,7 +214,8 @@ class Config:
             if not self.tg_chat:
                 out.append("TG_CHAT_ID is not set")
         elif need_telegram and bool(self.tg_token) != bool(self.tg_chat):
-            # with the gateway the bot is optional (then messages wait for the gateway), but half a bot is a mistake
+            # EN: with the gateway the bot is optional (then messages wait for the gateway), but half a bot is a mistake
+            # RU: со шлюзом бот необязателен (тогда сообщения ждут шлюз), но половина настроек бота - это ошибка
             out.append("the bot needs both TG_BOT_TOKEN and TG_CHAT_ID")
         if self.tg_thread and not self.tg_thread.isdigit():
             out.append("TG_THREAD_ID must be a number")

@@ -1,4 +1,6 @@
-"""Fake GitHub and Telegram on localhost. The tests never go to the internet."""
+"""EN: Fake GitHub and Telegram on localhost. The tests never go to the internet.
+RU: Поддельные GitHub и Telegram на localhost. Тесты никогда не выходят в интернет.
+"""
 import json
 import threading
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
@@ -43,7 +45,7 @@ class GHHandler(BaseHTTPRequestHandler):
         self.end_headers()
         self.wfile.write(raw)
 
-    def do_POST(self):                             # GraphQL
+    def do_POST(self):                             # GraphQL · запрос GraphQL
         f = self.server.fake
         body = json.loads(self.rfile.read(int(self.headers.get("Content-Length") or 0)) or b"{}")
         f.posts.append((self.path, body))
@@ -74,7 +76,7 @@ class TGHandler(BaseHTTPRequestHandler):
         f = self.server.fake
         body = json.loads(self.rfile.read(int(self.headers["Content-Length"])))
         f.requests.append((self.path, body))
-        f.headers.append(dict(self.headers))       # the gateway: the header Authorization
+        f.headers.append(dict(self.headers))       # the gateway: the header Authorization · шлюз: заголовок Authorization
         code, resp = f.script.pop(0) if f.script else (200, {"ok": True})
         raw = json.dumps(resp).encode()
         self.send_response(code)
@@ -85,7 +87,9 @@ class TGHandler(BaseHTTPRequestHandler):
 
 class FakeTG(Fake):
     def __init__(self, *where):
-        self.requests, self.script = [], []     # script: answers to give, (code, json)
+        # EN: script: answers to give, (code, json)
+        # RU: script: ответы, которые отдавать, (код, json)
+        self.requests, self.script = [], []
         self.headers = []
         super().__init__(TGHandler, *where)
 

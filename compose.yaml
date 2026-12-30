@@ -1,12 +1,18 @@
+# EN: Start:
 #   cp .env.example .env && chmod 600 .env && nano .env
 #   docker compose up -d --build                        messages to Telegram
 #   docker compose --profile metrics up -d --build      and metrics for Prometheus
+# RU: Запуск:
+#   cp .env.example .env && chmod 600 .env && nano .env
+#   docker compose up -d --build                        сообщения в Telegram
+#   docker compose --profile metrics up -d --build      и метрики для Prometheus
 
 x-common: &common
   build: .
   image: github-notify
   restart: unless-stopped
-  # no rights at all, it only asks GitHub and writes to Telegram
+  # EN: no rights at all, it only asks GitHub and writes to Telegram
+  # RU: никаких прав: служба только спрашивает GitHub и пишет в Telegram
   read_only: true
   cap_drop: [ALL]
   security_opt: ["no-new-privileges:true"]
@@ -24,7 +30,7 @@ services:
     volumes:
       - data:/data
     ports:
-      # status and metrics, only on this host
+      # status and metrics, only on this host · состояние и метрики, только на этом хосте
       - "127.0.0.1:9886:8080"
 
   github-exporter:
@@ -32,7 +38,7 @@ services:
     container_name: github-exporter
     profiles: [metrics]
     command: ["exporter"]
-    # it never sees the token of the bot
+    # it never sees the token of the bot · токен бота сюда не попадает
     environment:
       GITHUB_USER: ${GITHUB_USER:?set it in .env}
       GITHUB_TOKEN: ${GITHUB_TOKEN:-}

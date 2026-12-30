@@ -1,4 +1,6 @@
-"""A GitHub event -> a Telegram card (HTML). Only the look, no network."""
+"""EN: A GitHub event -> a Telegram card (HTML). Only the look, no network.
+RU: Событие GitHub -> карточка Telegram (HTML). Только вид, без сети.
+"""
 from __future__ import annotations
 
 import html
@@ -28,8 +30,10 @@ class Msg:
         self.label = self.label or t("open")
 
 
-# Control characters (except \t and \n) and changes of the direction of text, removed with str.translate:
-# a table of code points instead of a regex with character ranges (CodeQL py/overly-large-range).
+# EN: Control characters (except \t and \n) and changes of the direction of text, removed with str.translate:
+#   a table of code points instead of a regex with character ranges (CodeQL py/overly-large-range).
+# RU: Управляющие символы (кроме \t и \n) и смена направления текста, удаляются через str.translate:
+#   таблица кодов символов вместо регулярного выражения с диапазонами (CodeQL py/overly-large-range).
 INVISIBLE = dict.fromkeys([*range(0x00, 0x09), *range(0x0b, 0x20), *range(0x7f, 0xa0),
                            *range(0x202a, 0x202f), *range(0x2066, 0x206a)])
 
@@ -39,7 +43,9 @@ def plain(s) -> str:
 
 
 def esc(s) -> str:
-    """@name on GitHub is another person in Telegram: an invisible character after @ keeps them out of it."""
+    """EN: @name on GitHub is another person in Telegram: an invisible character after @ keeps them out of it.
+    RU: @name на GitHub в Telegram - другой человек: невидимый символ после @ не даёт его упомянуть.
+    """
     return re.sub(r"@(?=\w)", "@\u2060", plain(s))
 
 
@@ -52,10 +58,14 @@ def code(s) -> str:
 
 
 def quote(text: str | None, n: int = 500) -> str:
-    """A quote from a comment or a description: no markdown, cut, in a blockquote."""
-    s = (text or "")[:20000].replace("\r", "")                 # other people write this text: the work for the regexes has a limit
+    """EN: A quote from a comment or a description: no markdown, cut, in a blockquote.
+    RU: Цитата из комментария или описания: без markdown, обрезана, в blockquote.
+    """
+    # EN: other people write this text: the work for the regexes has a limit
+    # RU: этот текст пишут чужие люди: работа для регулярных выражений ограничена
+    s = (text or "")[:20000].replace("\r", "")
     s = re.sub(r"<!--.*?-->", "", s, flags=re.S)
-    s = re.sub(r"!?\[([^\]]*)\]\([^)]*\)", r"\1", s)           # [text](link) -> text
+    s = re.sub(r"!?\[([^\]]*)\]\([^)]*\)", r"\1", s)           # [text](link) -> text · [текст](ссылка) -> текст
     s = re.sub(r"^#{1,6}\s*", "", s, flags=re.M)
     s = re.sub(r"(\*\*|__|`)", "", s)
     s = re.sub(r"\n{3,}", "\n\n", s).strip()
@@ -69,7 +79,9 @@ def who(login: str | None) -> str:
 
 
 def card(icon: str, title: str, repo: str, extra: str = "", *lines: str) -> str:
-    """Icon and title, the repository, an empty line, then the lines that are not empty."""
+    """EN: Icon and title, the repository, an empty line, then the lines that are not empty.
+    RU: Значок и заголовок, репозиторий, пустая строка, затем непустые строки.
+    """
     body = "\n".join(x for x in lines if x)
     return f"{icon} <b>{esc(title)}</b>\n{link(f'{GH}/{repo}', repo)}{extra}" + (f"\n\n{body}" if body else "")
 
@@ -89,7 +101,9 @@ def bold(title) -> str:
 
 
 def render_event(ev: dict) -> Msg | None:
-    """None = nobody wants to read about it (labels, assignments, deleted comments)."""
+    """EN: None = nobody wants to read about it (labels, assignments, deleted comments).
+    RU: None = об этом никто не хочет читать (метки, назначения, удалённые комментарии).
+    """
     kind = ev.get("type", "")
     p = ev.get("payload") or {}
     repo = (ev.get("repo") or {}).get("name", "?")
@@ -136,7 +150,8 @@ def render_event(ev: dict) -> Msg | None:
     if kind == "PullRequestReviewEvent":
         r, pr = p.get("review") or {}, p.get("pull_request") or {}
         st = (r.get("state") or "").lower()
-        # GitHub calls the action "created" in events and "submitted" in webhooks
+        # EN: GitHub calls the action "created" in events and "submitted" in webhooks
+        # RU: GitHub называет это действие "created" в событиях и "submitted" в webhook
         if act not in ("created", "submitted", "dismissed", "") or st not in REVIEW:
             return None
         return msg(card(REVIEW[st], t("review"), repo, f" · #{pr.get('number')}", bold(pr.get("title")), f"{author} {t(f'review_{st}')}",
@@ -194,7 +209,9 @@ def render_event(ev: dict) -> Msg | None:
 
 
 def ago(sec: float) -> str:
-    """How long ago, for people: 40 minutes, 25 hours, 3 days."""
+    """EN: How long ago, for people: 40 minutes, 25 hours, 3 days.
+    RU: Как давно, для людей: 40 минут, 25 часов, 3 дня.
+    """
     m = max(0, int(sec // 60))
     if m < 90:
         return plural(m, "minute")
@@ -202,15 +219,20 @@ def ago(sec: float) -> str:
 
 
 def mark_late(msg: Msg, age: float) -> Msg:
-    """GitHub sometimes puts an event into the API hours late (once a whole day). Without a mark such a message
-    looks like news. The line goes right under the title and the repository."""
+    """EN: GitHub sometimes puts an event into the API hours late (once a whole day). Without a mark such a message
+       looks like news. The line goes right under the title and the repository.
+    RU: GitHub иногда отдаёт событие в API на часы позже (однажды на целые сутки). Без пометки такое сообщение
+       выглядит как новость. Строка идёт сразу под заголовком и репозиторием.
+    """
     top, sep, rest = msg.text.partition("\n\n")
     msg.text = f"{top}\n🕓 <i>{esc(t('late', ago=ago(age)))}</i>{sep}{rest}"
     return msg
 
 
 def push(p: dict, repo: str, author: str) -> Msg | None:
-    """GitHub sends only the two ends of a push. The service asks for the commits; without them the card is shorter."""
+    """EN: GitHub sends only the two ends of a push. The service asks for the commits; without them the card is shorter.
+    RU: GitHub присылает только два конца push. Коммиты запрашивает служба; без них карточка короче.
+    """
     home, head, before, name = f"{GH}/{repo}", p.get("head") or "", p.get("before") or "", branch(p.get("ref"))
     title, lines, url = t("push_forced" if p.get("forced") else "push"), [], f"{home}/commits/{name}"
     if "commits" in p:
@@ -265,7 +287,9 @@ def dependabot(repo: str, al: dict) -> Msg:
 
 
 def secret_alert(repo: str, al: dict) -> Msg:
-    """Only the type of the secret. The value is in the API answer too, it must never get into a message."""
+    """EN: Only the type of the secret. The value is in the API answer too, it must never get into a message.
+    RU: Только тип секрета. Само значение тоже есть в ответе API, оно никогда не должно попасть в сообщение.
+    """
     return Msg(card("🔑", t("secret"), repo, "", bold(al.get("secret_type_display_name") or al.get("secret_type")), t("secret_text")),
                al.get("html_url"), t("b_alert"), kind="alert")
 
@@ -305,7 +329,9 @@ def _sign(n: int) -> str:
 
 
 def weekly(user: str, d: dict, tz: int) -> Msg:
-    """A short summary of the week. Only lines about what GitHub told us: a part that did not answer has no line, not a zero."""
+    """EN: A short summary of the week. Only lines about what GitHub told us: a part that did not answer has no line, not a zero.
+    RU: Короткая сводка за неделю. Строки только о том, что сообщил GitHub: если раздел не ответил, строки нет, а не ноль.
+    """
     date = lambda x: day(time.gmtime(x + tz))
     prev, now = d.get("prev") or {}, d.get("now") or {}
 

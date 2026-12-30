@@ -1,4 +1,6 @@
-"""A thin client of the GitHub REST API: ETag, Last-Modified, rate limits. No dependencies."""
+"""EN: A thin client of the GitHub REST API: ETag, Last-Modified, rate limits. No dependencies.
+RU: Тонкий клиент GitHub REST API: ETag, Last-Modified, лимиты запросов. Без зависимостей.
+"""
 from __future__ import annotations
 
 import http.client
@@ -13,15 +15,21 @@ from . import __version__
 from .stopping import network
 
 
-MAX_BYTES = 8 << 20       # other people write a part of the answers, and the container has little memory
+# EN: other people write a part of the answers, and the container has little memory
+# RU: часть ответов пишут чужие люди, а у контейнера мало памяти
+MAX_BYTES = 8 << 20
 
 
 class GHError(Exception):
-    """No network, or the answer makes no sense."""
+    """EN: No network, or the answer makes no sense.
+    RU: Нет сети, или ответ не имеет смысла.
+    """
 
 
 class TooBig(GHError):
-    """The answer is longer than MAX_BYTES."""
+    """EN: The answer is longer than MAX_BYTES.
+    RU: Ответ длиннее MAX_BYTES.
+    """
 
 
 class RateLimited(GHError):
@@ -40,7 +48,9 @@ class Resp:
 
 
 class SameHost(urllib.request.HTTPRedirectHandler):
-    """Python sends the token along with a redirect to any address. Only redirects inside the same host are followed."""
+    """EN: Python sends the token along with a redirect to any address. Only redirects inside the same host are followed.
+    RU: При перенаправлении Python отправляет токен на любой адрес. Переходим только по перенаправлениям внутри того же хоста.
+    """
 
     def redirect_request(self, req, fp, code, msg, headers, newurl):
         old, new = urllib.parse.urlsplit(req.full_url), urllib.parse.urlsplit(newurl)
@@ -62,7 +72,9 @@ class GitHub:
         return self._req("GET", path, params, etag, modified)
 
     def post(self, path: str, body: dict) -> Resp:
-        """Only for GraphQL (contributions). It reads, even though it is a POST."""
+        """EN: Only for GraphQL (contributions). It reads, even though it is a POST.
+        RU: Только для GraphQL (вклад). Это чтение, хотя и POST.
+        """
         return self._req("POST", path, None, "", "", json.dumps(body).encode())
 
     def _req(self, method: str, path: str, params: dict | None, etag: str, modified: str, body: bytes | None = None) -> Resp:
@@ -83,19 +95,25 @@ class GitHub:
                 status, raw, hd = f.status, f.read(MAX_BYTES + 1), f.headers
         except urllib.error.HTTPError as e:
             try:
-                with network():           # a stop signal drops the wait (stopping.py)
+                # EN: a stop signal drops the wait (stopping.py)
+                # RU: сигнал остановки прерывает ожидание (stopping.py)
+                with network():
                     status, raw, hd = e.code, e.read(MAX_BYTES + 1), e.headers
             finally:
                 e.close()
         except (OSError, http.client.HTTPException) as e:
             raise GHError(f"{path}: {e}") from None
-        except ValueError as e:              # for example a line break in the token: the text of the error has the token
+        except ValueError as e:
+            # EN: for example a line break in the token: the text of the error has the token
+            # RU: например, перевод строки в токене: в тексте ошибки есть токен
             raise GHError(f"{path}: {type(e).__name__}, check GITHUB_TOKEN") from None
         self._limits(hd)
         if status in (403, 429):
             if self.remaining == 0:
                 raise RateLimited(self.reset)
-            wait = str(hd.get("Retry-After") or "")           # the second limit: too many requests at once
+            # EN: the second limit: too many requests at once
+            # RU: второй лимит: слишком много запросов сразу
+            wait = str(hd.get("Retry-After") or "")
             if status == 429 or wait:
                 raise RateLimited(time.time() + (int(wait) if wait.isdigit() else 60))
         if len(raw) > MAX_BYTES:
@@ -111,7 +129,8 @@ class GitHub:
 
     def _limits(self, hd) -> None:
         try:
-            # search (30 a minute) and GraphQL have their own limits, they must not replace the main one (5000 an hour)
+            # EN: search (30 a minute) and GraphQL have their own limits, they must not replace the main one (5000 an hour)
+            # RU: у поиска (30 в минуту) и GraphQL свои лимиты, они не должны подменять основной (5000 в час)
             if hd.get("X-RateLimit-Resource", "core") not in ("core", ""):
                 return
             if hd.get("X-RateLimit-Remaining") is not None:
@@ -123,7 +142,9 @@ class GitHub:
             pass
 
     def pages(self, path: str, params: dict | None = None, max_pages: int = 5) -> list:
-        """All pages of a list (up to max_pages). An error status becomes an exception."""
+        """EN: All pages of a list (up to max_pages). An error status becomes an exception.
+        RU: Все страницы списка (до max_pages). Статус ошибки превращается в исключение.
+        """
         out: list = []
         for page in range(1, max_pages + 1):
             r = self.get(path, {**(params or {}), "per_page": 100, "page": page})
@@ -135,14 +156,18 @@ class GitHub:
         return out
 
     def search_count(self, q: str) -> int:
-        """How many issues or PRs the GitHub search finds (total_count), without the items."""
+        """EN: How many issues or PRs the GitHub search finds (total_count), without the items.
+        RU: Сколько issues или PR находит поиск GitHub (total_count), без самих записей.
+        """
         r = self.get("/search/issues", {"q": q, "per_page": 1})
         if r.status != 200 or not isinstance(r.data, dict) or not isinstance(r.data.get("total_count"), int):
             raise GHError(f"search: HTTP {r.status}")
         return r.data["total_count"]
 
     def graphql(self, query: str, variables: dict | None = None) -> dict:
-        """GraphQL is only for the contributions (contributionsCollection). GitHub doesn't give it without a token."""
+        """EN: GraphQL is only for the contributions (contributionsCollection). GitHub doesn't give it without a token.
+        RU: GraphQL нужен только для вклада (contributionsCollection). Без токена GitHub его не отдаёт.
+        """
         if not self.token:
             raise PermissionError("GraphQL needs a token")
         r = self.post("/graphql", {"query": query, "variables": variables or {}})

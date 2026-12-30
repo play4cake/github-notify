@@ -20,7 +20,9 @@ from .fakes import FakeGH, FakeTG
 class Cfg(unittest.TestCase):
     def test_defaults_and_env(self):
         c = Config.from_env({"GITHUB_TOKEN": "x", "POLL_INTERVAL": "5", "IGNORE_ACTORS": "a, b", "HOST_LABEL": "my-host"})
-        self.assertEqual(c.poll_interval, 10)                 # the lower limit, to be polite to the API
+        # EN: the lower limit, to be polite to the API
+        # RU: нижняя граница, чтобы не досаждать API
+        self.assertEqual(c.poll_interval, 10)
         self.assertEqual(c.ignore_actors, ["a", "b"])
         self.assertEqual(Config.from_env({}).ignore_actors, ["github-actions[bot]"])
 
@@ -30,7 +32,7 @@ class Cfg(unittest.TestCase):
                 Config.from_env(env)
 
     def test_problems(self):
-        self.assertEqual(len(Config().problems()), 3)                  # the user, the bot, the chat
+        self.assertEqual(len(Config().problems()), 3)                  # the user, the bot, the chat · пользователь, бот, чат
         self.assertEqual(Config(github_user="octocat").problems(need_telegram=False), [])
         self.assertEqual(len(Config(github_user="octocat", tg_thread="x").problems(need_telegram=False)), 1)
 
@@ -68,7 +70,9 @@ class State_(unittest.TestCase):
         self.assertEqual(len(s.pending()), 1)
         s.mark("ev:1", "alert:x:1", "run:1")
         s.db.execute("UPDATE seen SET ts=1")
-        self.assertEqual(s.prune(30), 1)                      # an open alert must not come again after three months
+        # EN: an open alert must not come again after three months
+        # RU: открытый алерт не должен прийти снова через три месяца
+        self.assertEqual(s.prune(30), 1)
         self.assertTrue(s.seen("alert:x:1") and s.seen("run:1"))
         s.close()
 
@@ -100,7 +104,7 @@ class Logs(unittest.TestCase):
                 logsetup.sent.info("x" * 50000)
             files = sorted(os.listdir(os.path.join(d, "logs")))
             self.assertIn("sent.jsonl.1", files)
-            self.assertNotIn("sent.jsonl.3", files)            # no more old files than asked
+            self.assertNotIn("sent.jsonl.3", files)  # no more old files than asked · старых файлов не больше, чем задано
             logsetup.journal("event", "text ⭐", "u", True)
             self.assertIn("text ⭐", open(os.path.join(d, "logs", "sent.jsonl"), encoding="utf-8").read())
             for lg in (logsetup.log, logsetup.sent):
@@ -108,7 +112,7 @@ class Logs(unittest.TestCase):
                 lg.handlers.clear()
 
     def test_unwritable_dir_falls_back_to_stdout(self):
-        logsetup.setup("/proc/nope", 1, 1, 1, 1)               # no crash
+        logsetup.setup("/proc/nope", 1, 1, 1, 1)               # no crash · не падает
         self.assertEqual(len(logsetup.log.handlers), 1)
 
 
@@ -142,7 +146,7 @@ class Http(unittest.TestCase):
         self.assertIn("github_notify_up 1", m)
         self.assertIn('github_notify_sent_total{kind="ForkEvent"} 2', m)
         self.assertEqual(self.get("/nope")[0], 404)
-        self.assertEqual(self.get("/health?x=1")[0], 404)      # only the exact path
+        self.assertEqual(self.get("/health?x=1")[0], 404)      # only the exact path · только точный путь
 
     def test_unhealthy_when_stale(self):
         self.svc.last_ok = time.time() - 3600

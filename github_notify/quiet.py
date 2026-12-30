@@ -1,4 +1,6 @@
-"""Quiet logs: a failure that repeats is written once, then one line when it is over."""
+"""EN: Quiet logs: a failure that repeats is written once, then one line when it is over.
+RU: Тихие журналы: повторяющийся сбой пишется один раз, затем одна строка, когда он прошёл.
+"""
 from __future__ import annotations
 
 from .logsetup import log

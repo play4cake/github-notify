@@ -1,8 +1,12 @@
 #!/usr/bin/env python3
-"""Builds dashboards/github-{en,ru}.json. Edit this file, not the JSON.
+"""EN: Builds dashboards/github-{en,ru}.json. Edit this file, not the JSON.
 
   python3 tools/make-dashboards.py           write the files
   python3 tools/make-dashboards.py --check   only compare, for CI
+RU: Собирает dashboards/github-{en,ru}.json. Правьте этот файл, а не JSON.
+
+  python3 tools/make-dashboards.py           записать файлы
+  python3 tools/make-dashboards.py --check   только сравнить, для CI
 """
 import itertools
 import json
@@ -18,17 +22,23 @@ LAST = {"calcs": ["lastNotNull"], "fields": "", "values": False}
 
 
 def steps(*pairs):
-    """steps(GREEN, (1, ORANGE)): green, orange from 1."""
+    """EN: steps(GREEN, (1, ORANGE)): green, orange from 1.
+    RU: steps(GREEN, (1, ORANGE)): зелёный, с 1 оранжевый.
+    """
     return [{"color": pairs[0], "value": None}] + [{"color": c, "value": v} for v, c in pairs[1:]]
 
 
 def short(expr):
-    """Adds the label name: the repository without its owner, for a short legend."""
+    """EN: Adds the label name: the repository without its owner, for a short legend.
+    RU: Добавляет метку name: репозиторий без владельца, для короткой легенды.
+    """
     return f'label_replace({expr}, "name", "$1", "repo", "[^/]+/(.*)")'
 
 
 def by(labels, metric, where=R):
-    """Without "max by" the name of the metric stays in the row, and Grafana can't join the rows of two queries."""
+    """EN: Without "max by" the name of the metric stays in the row, and Grafana can't join the rows of two queries.
+    RU: Без "max by" имя метрики остаётся в строке, и Grafana не может соединить строки двух запросов.
+    """
     return f"max by ({labels}) ({metric}{where})"
 
 
@@ -63,7 +73,7 @@ def build(lang):
         d = {"unit": unit, "color": {"mode": "thresholds"}, "noValue": no_value, "decimals": decimals, "thresholds": {"mode": "absolute", "steps": color}}
         if mappings:
             d["mappings"] = mappings
-        # the area under the number needs a range query
+        # the area under the number needs a range query · область под числом требует запроса range
         panel("stat", title, [tgt(expr, legend, instant=not area)], x, y, w, h, d,
               {"colorMode": "background" if background else "value", "graphMode": "area" if area else "none", "justifyMode": "center",
                "textMode": "name" if legend else "value", "wideLayout": True, "showPercentChange": False, "orientation": "auto", "reduceOptions": LAST}, desc=desc)
@@ -84,7 +94,9 @@ def build(lang):
                "minVizHeight": 16, "minVizWidth": 8, "sizing": "auto", "reduceOptions": LAST}, desc=desc)
 
     def table(title, queries, x, y, w, h, columns, sort, overrides, desc="", hide=()):
-        """columns: label or "Value #A" -> the name of the column, in this order."""
+        """EN: columns: label or "Value #A" -> the name of the column, in this order.
+        RU: columns: метка или "Value #A" -> имя столбца, в этом порядке.
+        """
         hidden = {k: True for k in ("Time", "job", "instance", "__name__", *hide)}
         panel("table", title, [tgt(q, ref=ref, instant=True, fmt="table") for ref, q in zip("ABCDEFGHI", queries)], x, y, w, h,
               {"custom": {"align": "auto", "cellOptions": {"type": "auto"}, "filterable": True}, "noValue": "—"},
@@ -110,7 +122,7 @@ def build(lang):
     FIXED = {"mode": "fixed", "fixedColor": BLUE}
     repo = t("repository", "репозиторий")
 
-    # ---- overview
+    # ---- overview · обзор
     y = 0
     row(t("Overview", "Обзор"), y)
     y += 1
@@ -143,7 +155,7 @@ def build(lang):
     stat(t("Last push", "Последний push"), f"time() - max(github_repo_pushed_timestamp_seconds{R})", 21, y, steps(TEXT), unit="s")
     y += 4
 
-    # ---- history
+    # ---- history · история
     row(t("History", "Динамика"), y)
     y += 1
     forks, people, issues, prs, from_forks = t("forks", "форки"), t("followers", "подписчики"), "issues", "PR", t("PRs from forks", "PR из форков")
@@ -158,8 +170,11 @@ def build(lang):
     graph(t("Release downloads", "Скачивания релизов"), [tgt(short(f"github_repo_downloads_total{R}"), "{{name}}")], 16, y, 8, 7, stack=True)
     y += 7
 
-    # ---- activity and achievements: the part "activity" of the exporter, every 30 minutes.
-    # The GitHub search counts PRs and issues of the user in all repositories, not only in your own; GraphQL gives the contributions.
+    # ---- activity and achievements · активность и достижения
+    # EN: The part "activity" of the exporter, every 30 minutes. The GitHub search counts PRs and issues of the user
+    #   in all repositories, not only in your own; GraphQL gives the contributions.
+    # RU: Раздел «activity» экспортёра, каждые 30 минут. Поиск GitHub считает PR и issues пользователя
+    #   во всех репозиториях, а не только в ваших; вклад даёт GraphQL.
     row(t("Activity and achievements", "Активность и достижения"), y)
     y += 1
     merged, all_prs = 'max(github_user_pull_requests{state="merged"})', 'max(github_user_pull_requests{state="all"})'
@@ -197,7 +212,7 @@ def build(lang):
                  "Скользящее окно 12 месяцев: растёт с новой работой и падает, когда старая уходит за год"))
     y += 8
 
-    # ---- repositories
+    # ---- repositories · репозитории
     row(t("Repositories", "Репозитории"), y)
     y += 1
     down, views, clones, alerts, pushed = t("downloads", "скачивания"), t("views 14d", "просмотры 14д"), t("clones 14d", "клоны 14д"), t("alerts", "алерты"), t("last push", "последний push")
@@ -213,7 +228,7 @@ def build(lang):
           + [props(alerts, width=80, thresholds=level(GREEN, (1, RED)), cell=colored), props(pushed, unit="s", decimals=0)])
     y += 9
 
-    # ---- CI and security
+    # ---- CI and security · CI и безопасность
     row(t("CI and security", "CI и безопасность"), y)
     y += 1
     result, when, took = t("result", "результат"), t("ago", "назад"), t("took", "длилось")
@@ -223,7 +238,7 @@ def build(lang):
           {"repo": repo, "workflow": "workflow", "Value #A": result, "Value #B": when, "Value #C": took}, result,
           [props(result, width=130, mappings=words(t("❌ failed", "❌ упал"), t("✅ passed", "✅ успешно")), cell=colored),
            props(when, width=110, unit="s", decimals=0), props(took, width=100, unit="s")])
-    panels[-1]["options"]["sortBy"][0]["desc"] = False          # failed first
+    panels[-1]["options"]["sortBy"][0]["desc"] = False          # failed first · сначала упавшие
     graph(t("CI runs by result, the latest 50 of every repository", "Запуски CI по результату, последние 50 в каждом репозитории"),
           [tgt(f"sum by (conclusion) (github_ci_runs_recent{R})", "{{conclusion}}")], 14, y, 10, 9,
           [paint("success", GREEN), paint("failure", RED), paint("cancelled", GREY), paint("action_required", ORANGE), paint("skipped", "#5a5a5a"), paint("timed_out", PURPLE)],
@@ -234,7 +249,7 @@ def build(lang):
     bars(t("Clones in 14 days, top 10", "Клоны за 14 дней, топ-10"), f"topk(10, github_repo_traffic_clones_14d{R})", 16, y, 8, 8, steps(PURPLE))
     y += 8
 
-    # ---- visitors
+    # ---- visitors · посетители
     row(t("Where people come from and what they read, 14 days", "Откуда приходят и что читают, 14 дней"), y)
     y += 1
     seen, site, page = t("views", "просмотры"), t("from", "откуда"), t("page", "страница")
@@ -244,7 +259,7 @@ def build(lang):
           [props(seen, width=160, cell=gauge, color=FIXED, min=0, fieldMinMax=True)])
     y += 8
 
-    # ---- releases
+    # ---- releases · релизы
     row(t("Releases", "Релизы"), y)
     y += 1
     version, age, pre, file = t("version", "версия"), t("age", "возраст"), t("pre-release", "пре-релиз"), t("file", "файл")
@@ -257,7 +272,7 @@ def build(lang):
           [props(version, width=90), props(down, width=140, cell=gauge, color=FIXED, min=0, fieldMinMax=True)])
     y += 8
 
-    # ---- Telegram
+    # ---- Telegram · сообщения в Telegram
     row(t("Messages to Telegram (github-notify)", "Сообщения в Telegram (github-notify)"), y)
     y += 1
     stat(t("Service", "Сервис"), f"min(up{{{N}}}) * min(github_notify_up{{{N}}})", 0, y, steps(RED, (1, GREEN)), background=True, mappings=updown, no_value=t("no data", "нет данных"),
@@ -288,7 +303,7 @@ def build(lang):
           [tgt("max(github_api_rate_remaining)", "exporter"), tgt("max(github_notify_github_rate_remaining)", "notify", "B")], 18, y, 6, 7)
     y += 7
 
-    # ---- exporter
+    # ---- exporter · экспортёр
     row(t("Exporter (github-exporter)", "Экспортер (github-exporter)"), y)
     y += 1
     part, on, errs, fresh, secs = t("part", "часть"), t("on", "включена"), t("errors", "ошибок"), t("updated ago", "обновлено назад"), t("took", "собиралась")

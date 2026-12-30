@@ -1,7 +1,11 @@
-"""Prometheus exporter: statistics of GitHub repositories for the dashboard.
+"""EN: Prometheus exporter: statistics of GitHub repositories for the dashboard.
 
-A scrape gets the metrics from memory at once. GitHub is asked in the background, every part at its own pace.
-Nothing is kept on the disk: after a restart everything is collected again, the history is in Prometheus.
+   A scrape gets the metrics from memory at once. GitHub is asked in the background, every part at its own pace.
+   Nothing is kept on the disk: after a restart everything is collected again, the history is in Prometheus.
+RU: Экспортёр Prometheus: статистика репозиториев GitHub для дашборда.
+
+   Метрики отдаются сразу из памяти. GitHub опрашивается в фоне, каждый раздел в своём темпе.
+   На диске ничего не хранится: после перезапуска всё собирается заново, история остаётся в Prometheus.
 """
 from __future__ import annotations
 
@@ -18,9 +22,11 @@ from .ghapi import GHError, GitHub, RateLimited
 from .logsetup import log
 from .quiet import Quiet
 
-# part -> how often to collect it, seconds
+# part -> how often to collect it, seconds · раздел -> как часто его собирать, секунды
 PARTS = {"repos": 300, "pulls": 300, "ci": 300, "releases": 1800, "traffic": 3600, "alerts": 1800, "user": 600,
-         "activity": 1800}   # PRs and issues of the user (search, its own limit of 30 a minute) and contributions (GraphQL)
+         # EN: PRs and issues of the user (search, its own limit of 30 a minute) and contributions (GraphQL)
+         # RU: PR и issues пользователя (поиск, у него свой лимит 30 в минуту) и вклад (GraphQL)
+         "activity": 1800}
 
 META = {
     "github_repo_info": ("gauge", "Always 1, the labels describe the repository"),
@@ -75,7 +81,9 @@ def esc_label(v) -> str:
 
 
 def num(v: float) -> str:
-    """All digits: the short format of Python turns the time 1797468072 into 1.79747e+09, hours away."""
+    """EN: All digits: the short format of Python turns the time 1797468072 into 1.79747e+09, hours away.
+    RU: Все цифры: короткий формат Python превращает время 1797468072 в 1.79747e+09, это ошибка на часы.
+    """
     return str(int(v)) if float(v).is_integer() else repr(round(float(v), 3))
 
 
@@ -100,15 +108,18 @@ class Exporter(Quiet):
         self.errors: Counter = Counter()
         self.disabled: dict[str, str] = {}
         self.etags: dict[str, str] = {}
-        self.cache: dict[str, object] = {}       # answers for 304
+        self.cache: dict[str, object] = {}       # answers for 304 · ответы на случай 304
         self.repos: list[dict] = []
         self.passes = 0
         self.hb_at = time.time()
 
-    # --- requests
+    # --- requests · запросы
     def get_cached(self, path: str, params: dict | None, keep, kind: type = list):
-        """GET with an ETag: 304 costs nothing, we return the answer from the last time.
-        `keep` takes what we need out of the answer, only that stays in memory. The whole answers would fill it."""
+        """EN: GET with an ETag: 304 costs nothing, we return the answer from the last time.
+           `keep` takes what we need out of the answer, only that stays in memory. The whole answers would fill it.
+        RU: GET с ETag: 304 ничего не стоит, возвращаем ответ с прошлого раза.
+           `keep` берёт из ответа нужное, в памяти остаётся только это. Целые ответы заняли бы её всю.
+        """
         key = path + str(params)
         r = self.gh.get(path, params, etag=self.etags.get(key, ""))
         if r.status == 304 and key in self.cache:
@@ -128,7 +139,9 @@ class Exporter(Quiet):
         self.next_at[part] = time.time() + 86400
 
     def every_repo(self, fn) -> list:
-        """One repository may refuse: it was deleted a minute ago or has the feature turned off. The part goes off only when all refuse."""
+        """EN: One repository may refuse: it was deleted a minute ago or has the feature turned off. The part goes off only when all refuse.
+        RU: Один репозиторий может отказать: его только что удалили или в нём выключена эта функция. Раздел отключается, только когда отказали все.
+        """
         out, refused, why = [], 0, None
         for r in self.repos:
             if self.stop.is_set():
@@ -141,7 +154,7 @@ class Exporter(Quiet):
             raise why
         return out
 
-    # --- parts
+    # --- parts · разделы
     def c_repos(self) -> list:
         if self.cfg.github_token:
             items = self.gh.pages("/user/repos", {"affiliation": "owner"})
@@ -154,7 +167,7 @@ class Exporter(Quiet):
         self.repos = [{k: r.get(k) for k in ("full_name", "default_branch", "open_issues_count")} for r in items]
         paths = tuple(f"/repos/{r['full_name']}/" for r in items)
         for key in [k for k in self.cache if k.startswith("/repos/") and not k.startswith(paths)]:
-            self.cache.pop(key)                  # the repository is gone
+            self.cache.pop(key)                  # the repository is gone · репозитория больше нет
             self.etags.pop(key, None)
         out = []
         for r in items:
@@ -181,7 +194,8 @@ class Exporter(Quiet):
                 raise GHError(f"{n}/pulls: HTTP {st}")
             return [("github_repo_open_pull_requests", {"repo": n}, len(heads)),
                     ("github_repo_open_pull_requests_from_forks", {"repo": n}, sum(1 for h in heads if h not in (None, n))),
-                    # open_issues_count of the API = issues + pull requests
+                    # EN: open_issues_count of the API = issues + pull requests
+                    # RU: open_issues_count в API = issues + pull request
                     ("github_repo_open_issues", {"repo": n}, max(0, (r["open_issues_count"] or 0) - len(heads)))]
         return self.every_repo(one)
 
@@ -228,9 +242,13 @@ class Exporter(Quiet):
             seen = set()
             for x in sorted(runs, key=lambda y: y["created_at"] or "", reverse=True):
                 if (x["path"] or "").startswith("dynamic/"):
-                    continue                  # runs of GitHub itself (Dependabot): every one has a new name
+                    # EN: runs of GitHub itself (Dependabot): every one has a new name
+                    # RU: запуски самого GitHub (Dependabot): у каждого новое имя
+                    continue
                 if x["head_branch"] != main or x["head"] not in (None, n) or (x["event"] or "").startswith("pull_request"):
-                    continue                  # somebody's fork has a branch "main" too, its runs say nothing about ours
+                    # EN: somebody's fork has a branch "main" too, its runs say nothing about ours
+                    # RU: в чужом форке тоже есть ветка "main", её запуски ничего не говорят о нашей
+                    continue
                 wf = x["name"] or "workflow"
                 if wf in seen or x["status"] != "completed" or x["conclusion"] in (None, "skipped", "neutral"):
                     continue
@@ -262,10 +280,13 @@ class Exporter(Quiet):
         return self.every_repo(one)
 
     def c_alerts(self) -> list:
-        """No access = no metric. A zero would say that everything is fine."""
+        """EN: No access = no metric. A zero would say that everything is fine.
+        RU: Нет доступа = нет метрики. Ноль означал бы, что всё хорошо.
+        """
         types = (("dependabot", "dependabot/alerts", {}, ("critical", "high", "medium", "low"),
                   lambda d: Counter(((a.get("security_advisory") or {}).get("severity") or "").lower() for a in d)),
-                 # GitHub puts the found secret itself into the answer, we don't want it
+                 # EN: GitHub puts the found secret itself into the answer, we don't want it
+                 # RU: GitHub кладёт в ответ сам найденный секрет, нам он не нужен
                  ("secret_scanning", "secret-scanning/alerts", {"hide_secret": "true"}, ("secret",), lambda d: {"secret": len(d)}))
 
         def one(r: dict) -> list:
@@ -294,7 +315,9 @@ class Exporter(Quiet):
         return [(f"github_user_{k}", {}, d[k]) for k in names]
 
     def c_activity(self) -> list:
-        """PRs and issues of the user (the GitHub search) and contributions of 12 months (GraphQL). Without GraphQL only the search."""
+        """EN: PRs and issues of the user (the GitHub search) and contributions of 12 months (GraphQL). Without GraphQL only the search.
+        RU: PR и issues пользователя (поиск GitHub) и вклад за 12 месяцев (GraphQL). Без GraphQL только поиск.
+        """
         u = self.cfg.github_user
         n = stats.totals(self.gh, u)
         out = [("github_user_pull_requests", {"state": "merged"}, n["merged"]), ("github_user_pull_requests", {"state": "all"}, n["prs"]),
@@ -306,7 +329,9 @@ class Exporter(Quiet):
             out.append(("github_user_achievement_next", A, goal))
         try:
             c = stats.contributions(self.gh, u)
-        except (PermissionError, GHError) as e:      # the search is done, the part is useful without the contributions too
+        except (PermissionError, GHError) as e:
+            # EN: the search is done, the part is useful without the contributions too
+            # RU: поиск уже выполнен, раздел полезен и без вклада
             self.warn_once("contrib", f"contributions are not available: {e}")
             return out
         out.append(("github_user_contributions_year", {}, c["total"]))
@@ -314,7 +339,7 @@ class Exporter(Quiet):
         self.recovered("contrib", "contributions")
         return out
 
-    # --- the loop
+    # --- the loop · цикл
     def collect(self, part: str) -> None:
         t0 = time.time()
         try:
@@ -342,7 +367,9 @@ class Exporter(Quiet):
         if now >= self.next_at["repos"]:
             self.collect("repos")
         if not self.repos:
-            with self.lock:                   # no repositories: their old numbers must go too
+            # EN: no repositories: their old numbers must go too
+            # RU: репозиториев нет: их старые числа тоже должны исчезнуть
+            with self.lock:
                 self.samples = {p: [] for p in PARTS}
             return
         for part in PARTS:
@@ -376,7 +403,7 @@ class Exporter(Quiet):
             self.stop.wait(wait)
         log.info("stopped")
 
-    # --- output
+    # --- output · вывод
     def healthy(self) -> bool:
         return time.time() - (self.last_success["repos"] or self.started) <= self.cfg.health_max_age
 
@@ -414,7 +441,7 @@ class Exporter(Quiet):
 
 def make_handler(exp: Exporter):
     class H(BaseHTTPRequestHandler):
-        timeout = 10                    # a silent connection must not hold a thread
+        timeout = 10  # a silent connection must not hold a thread · молчащее соединение не должно держать поток
 
         def log_message(self, *a):
             pass

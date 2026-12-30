@@ -1,4 +1,6 @@
-"""Activity metrics, the weekly summary, the search and GraphQL."""
+"""EN: Activity metrics, the weekly summary, the search and GraphQL.
+RU: Метрики активности, сводка за неделю, поиск и GraphQL.
+"""
 import calendar
 import time
 import unittest
@@ -19,7 +21,9 @@ OLD = "2020-01-01T00:00:00Z"
 
 
 def search_route(f, counts):
-    """The answer of the search for the last query: the first key of counts it starts with -> total_count."""
+    """EN: The answer of the search for the last query: the first key of counts it starts with -> total_count.
+    RU: Ответ поиска на последний запрос: первый ключ counts, с которого тот начинается -> total_count.
+    """
     def route():
         q = urllib.parse.parse_qs(urllib.parse.urlsplit(f.queries[-1]).query).get("q", [""])[0]
         for k, v in counts.items():
@@ -56,8 +60,10 @@ class Search(unittest.TestCase):
         self.gh.close()
 
     def test_search_and_graphql_limits_do_not_replace_the_main_one(self):
-        self.api.get("/nothing")                               # core: 4999
-        self.gh.remaining = 29                                 # the search and GraphQL answer with their own limits
+        self.api.get("/nothing")                               # core: 4999 · основной лимит: 4999
+        # EN: the search and GraphQL answer with their own limits
+        # RU: поиск и GraphQL отвечают со своими лимитами
+        self.gh.remaining = 29
         self.assertEqual(self.api.search_count("is:pr author:octocat is:merged"), 78)
         stats.contributions(self.api, "octocat")
         self.assertEqual(self.api.remaining, 4999)
@@ -130,28 +136,36 @@ class Weekly(unittest.TestCase):
         return [t for t in self.tg.texts if "GitHub this week" in t]
 
     def test_slot_is_the_last_sunday_noon(self):
-        t = calendar.timegm((2026, 12, 27, 13, 0, 0))           # Sunday 13:00 UTC -> this Sunday 12:00
+        # EN: Sunday 13:00 UTC -> this Sunday 12:00
+        # RU: воскресенье 13:00 UTC -> это воскресенье 12:00
+        t = calendar.timegm((2026, 12, 27, 13, 0, 0))
         self.assertEqual(self.svc.weekly_slot(t), calendar.timegm((2026, 12, 27, 12, 0, 0)))
-        t = calendar.timegm((2026, 12, 27, 11, 0, 0))           # Sunday 11:00 -> the Sunday before
+        # EN: Sunday 11:00 -> the Sunday before
+        # RU: воскресенье 11:00 -> предыдущее воскресенье
+        t = calendar.timegm((2026, 12, 27, 11, 0, 0))
         self.assertEqual(self.svc.weekly_slot(t), calendar.timegm((2026, 12, 20, 12, 0, 0)))
-        t = calendar.timegm((2026, 12, 23, 12, 0, 0))           # Wednesday
+        t = calendar.timegm((2026, 12, 23, 12, 0, 0))           # Wednesday · среда
         self.assertEqual(self.svc.weekly_slot(t), calendar.timegm((2026, 12, 20, 12, 0, 0)))
 
     def test_slot_with_an_offset(self):
         self.cfg.weekly_tz, self.cfg.weekly_at = _offset("+05:30"), _weekly("mon 09:30")
-        t = calendar.timegm((2026, 12, 28, 4, 30, 0))           # Monday 10:00 at +05:30 -> today 09:30 = 04:00 UTC
+        # EN: Monday 10:00 at +05:30 -> today 09:30 = 04:00 UTC
+        # RU: понедельник 10:00 при +05:30 -> сегодня 09:30 = 04:00 UTC
+        t = calendar.timegm((2026, 12, 28, 4, 30, 0))
         self.assertEqual(self.svc.weekly_slot(t), calendar.timegm((2026, 12, 28, 4, 0, 0)))
-        t = calendar.timegm((2026, 12, 27, 21, 0, 0))           # Sunday 21:00 UTC is already Monday 02:30 at +05:30
+        # EN: Sunday 21:00 UTC is already Monday 02:30 at +05:30
+        # RU: воскресенье 21:00 UTC - это уже понедельник 02:30 при +05:30
+        t = calendar.timegm((2026, 12, 27, 21, 0, 0))
         self.assertEqual(self.svc.weekly_slot(t), calendar.timegm((2026, 12, 21, 4, 0, 0)))
 
     def test_first_run_is_the_baseline_then_one_message_a_week(self):
-        self.svc.pass_once()                                     # the first pass only remembers
+        self.svc.pass_once()  # the first pass only remembers · первый проход только запоминает
         self.assertEqual(self.cards(), [])
         self.assertIsNotNone(self.st.get("weekly:snap"))
         slot = self.svc.weekly_slot()
         snap = dict(self.st.get("weekly:snap"), t=slot - 7 * 86400 + 60, stars=3, followers=0, merged=50)
         self.st.set("weekly:snap", snap)
-        self.st.set("weekly:last", slot - 7 * 86400)             # as if a week has passed
+        self.st.set("weekly:last", slot - 7 * 86400)             # as if a week has passed · как будто прошла неделя
         self.svc.pass_once()
         self.assertEqual(len(self.cards()), 1)
         c = self.cards()[0]
@@ -162,17 +176,23 @@ class Weekly(unittest.TestCase):
         self.assertNotIn("github-actions", c)
         self.assertEqual(self.tg.requests[-1][1]["reply_markup"]["inline_keyboard"][0][0]["url"], "https://github.com/octocat")
         self.assertFalse(self.tg.requests[-1][1]["disable_notification"])
-        self.svc.pass_once()                                     # the same week: no second message
+        self.svc.pass_once()  # the same week: no second message · та же неделя: второго сообщения нет
         self.assertEqual(len(self.cards()), 1)
 
     def test_first_message_after_the_baseline_covers_the_whole_week(self):
-        self.svc.pass_once()                                     # the snapshot is from now, the period started at the last slot
+        # EN: the snapshot is from now, the period started at the last slot
+        # RU: снимок сделан сейчас, а период начался с прошлого срока
+        self.svc.pass_once()
         slot = self.svc.weekly_slot()
         self.st.set("weekly:last", slot - 7 * 86400)
         self.svc.pass_once()
         c = self.cards()[0]
-        self.assertIn("⭐ stars +1", c)                           # from the WatchEvent of the week, not from the snapshot
-        self.assertNotIn("followers", c)                         # no honest snapshot, no delta of followers
+        # EN: from the WatchEvent of the week, not from the snapshot
+        # RU: из WatchEvent за неделю, а не из снимка
+        self.assertIn("⭐ stars +1", c)
+        # EN: no honest snapshot, no delta of followers
+        # RU: нет честного снимка - нет и разницы подписчиков
+        self.assertNotIn("followers", c)
         self.assertIn(texts.day(time.gmtime(slot - 7 * 86400)) + "–", c)
 
     def test_weekly_is_not_squeezed_into_the_digest(self):

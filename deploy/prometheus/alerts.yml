@@ -1,4 +1,5 @@
-# Alert rules, optional. Put the file next to prometheus.yml and add it to rule_files.
+# EN: Alert rules, optional. Put the file next to prometheus.yml and add it to rule_files.
+# RU: Правила алертов, необязательные. Положите файл рядом с prometheus.yml и добавьте его в rule_files.
 groups:
   - name: github-notify
     rules:
@@ -27,8 +28,10 @@ groups:
         annotations:
           summary: "{{ $labels.repo }} has {{ $value }} open security alerts"
       - alert: GithubExporterPartStale
-        # A part that is on (the token has the rights) and was not collected for 3 hours; the rarest part, traffic, runs every hour.
-        # A part that never succeeded since the start of the exporter counts as "very long ago".
+        # EN: A part that is on (the token has the rights) and was not collected for 3 hours; the rarest part, traffic, runs every hour.
+        #   A part that never succeeded since the start of the exporter counts as "very long ago".
+        # RU: Раздел включён (у токена есть права), но не собирался 3 часа; самый редкий раздел, traffic, собирается раз в час.
+        #   Раздел, который ни разу не собрался с запуска экспортёра, считается собранным «очень давно».
         expr: |
           (
             (time() - max by (part) (github_exporter_part_last_success_timestamp_seconds))
@@ -41,14 +44,16 @@ groups:
         annotations:
           summary: "github-exporter did not collect the part {{ $labels.part }} for more than 3 hours, its numbers on the dashboard are old"
       - alert: GithubCiMainBranchFailed
-        # github-notify writes about the failure at once, this is a reminder that the main branch is still red
+        # EN: github-notify writes about the failure at once, this is a reminder that the main branch is still red
+        # RU: о сбое github-notify пишет сразу, это напоминание, что основная ветка всё ещё красная
         expr: min by (repo, workflow) (github_ci_last_run_success) < 1
         for: 2h
         labels: { severity: warning }
         annotations:
           summary: "CI of {{ $labels.repo }} / {{ $labels.workflow }} on the main branch has been red for more than 2 hours"
       - alert: GithubApiRateLow
-        # both services share one token, 5000 requests an hour
+        # EN: both services share one token, 5000 requests an hour
+        # RU: у обеих служб один токен, 5000 запросов в час
         expr: min(github_api_rate_remaining) < 300
         for: 10m
         labels: { severity: warning }

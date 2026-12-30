@@ -1,6 +1,9 @@
-"""Numbers for the exporter and for the weekly summary: counters of the GitHub search, contributions
-(GraphQL contributionsCollection), the progress of the Pull Shark achievement and the statistics of a week.
-Only reads, keeps no state.
+"""EN: Numbers for the exporter and for the weekly summary: counters of the GitHub search, contributions
+   (GraphQL contributionsCollection), the progress of the Pull Shark achievement and the statistics of a week.
+   Only reads, keeps no state.
+RU: Числа для экспортёра и для сводки за неделю: счётчики поиска GitHub, вклад
+   (GraphQL contributionsCollection), прогресс достижения Pull Shark и статистика за неделю.
+   Только читает, состояния не хранит.
 """
 from __future__ import annotations
 
@@ -10,7 +13,8 @@ from collections import Counter
 
 from .ghapi import GHError, GitHub
 
-# Pull Shark: merged pull requests of the user, in any repository. Tiers x1..x4 as GitHub documents them.
+# EN: Pull Shark: merged pull requests of the user, in any repository. Tiers x1..x4 as GitHub documents them.
+# RU: Pull Shark: влитые pull request пользователя, в любом репозитории. Уровни x1..x4 по документации GitHub.
 PULL_SHARK = (2, 16, 128, 1024)
 
 CONTRIB = """query($login: String!, $from: DateTime, $to: DateTime) {
@@ -36,14 +40,19 @@ def ts(s) -> float | None:
 
 
 def tier(n: int, tiers=PULL_SHARK) -> tuple[int, int | None]:
-    """(the tier reached 0..4, the next goal or None when all are taken)."""
+    """EN: (the tier reached 0..4, the next goal or None when all are taken).
+    RU: (достигнутый уровень 0..4, следующая цель или None, когда взяты все).
+    """
     got = sum(1 for t in tiers if n >= t)
     return got, (tiers[got] if got < len(tiers) else None)
 
 
 def contributions(gh: GitHub, user: str, frm: float | None = None, to: float | None = None) -> dict:
-    """Contributions: the total (as in the calendar of the profile) and by kind. Without dates, the last 12 months.
-    PermissionError = no token."""
+    """EN: Contributions: the total (as in the calendar of the profile) and by kind. Without dates, the last 12 months.
+       PermissionError = no token.
+    RU: Вклад: всего (как в календаре профиля) и по видам. Без дат - за последние 12 месяцев.
+       PermissionError = нет токена.
+    """
     v = {"login": user}
     if frm is not None:
         v["from"], v["to"] = iso(frm), iso(to or time.time())
@@ -57,14 +66,18 @@ def contributions(gh: GitHub, user: str, frm: float | None = None, to: float | N
 
 
 def totals(gh: GitHub, user: str) -> dict:
-    """Search counters for all the time: PRs of the user (merged and all), issues of the user."""
+    """EN: Search counters for all the time: PRs of the user (merged and all), issues of the user.
+    RU: Счётчики поиска за всё время: PR пользователя (влитые и все), issues пользователя.
+    """
     return {"merged": gh.search_count(f"is:pr author:{user} is:merged"),
             "prs": gh.search_count(f"is:pr author:{user}"),
             "issues": gh.search_count(f"is:issue author:{user}")}
 
 
 def repo_events(gh: GitHub, name: str, since: float, pages: int = 3) -> list:
-    """Events of a repository not older than since (the API gives up to 300 of the last 90 days)."""
+    """EN: Events of a repository not older than since (the API gives up to 300 of the last 30 days).
+    RU: События репозитория не старше since (API отдаёт до 300 за последние 30 дней).
+    """
     out = []
     for page in range(1, pages + 1):
         r = gh.get(f"/repos/{name}/events", {"per_page": 100, "page": page})
@@ -78,8 +91,11 @@ def repo_events(gh: GitHub, name: str, since: float, pages: int = 3) -> list:
 
 def week(gh: GitHub, user: str, repos: list[str], since: float, until: float, ci: bool = True,
          ignore: tuple = ("github-actions[bot]",)) -> dict:
-    """Statistics of [since, until]: search (PRs, issues), events of your repositories, failed CI, contributions.
-    A part that did not answer is left out of the dict, so the message doesn't show it, instead of showing a zero."""
+    """EN: Statistics of [since, until]: search (PRs, issues), events of your repositories, failed CI, contributions.
+       A part that did not answer is left out of the dict, so the message doesn't show it, instead of showing a zero.
+    RU: Статистика за [since, until]: поиск (PR, issues), события ваших репозиториев, упавшие CI, вклад.
+       Раздел, который не ответил, не попадает в dict, поэтому в сообщении его нет, а не показан ноль.
+    """
     s, me = iso(since), user.lower()
     d: dict = {"since": since, "until": until}
     q = {"merged": f"is:pr author:{user} is:merged merged:>={s}",

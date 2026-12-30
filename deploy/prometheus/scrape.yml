@@ -1,4 +1,5 @@
-# Add these jobs to scrape_configs in prometheus.yml. Keep the job names, the dashboard needs them.
+# EN: Add these jobs to scrape_configs in prometheus.yml. Keep the job names, the dashboard needs them.
+# RU: Добавьте эти задания в scrape_configs в prometheus.yml. Имена заданий не меняйте, они нужны дашборду.
 - job_name: github-exporter
   scrape_interval: 60s
   static_configs:

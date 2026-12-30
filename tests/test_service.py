@@ -29,7 +29,9 @@ class Base(unittest.TestCase):
         self.set_events([ev(1), ev(2)])
         self.gh.routes[f"/repos/{R1}/actions/runs"] = (200, {"workflow_runs": []}, {})
         self.gh.routes["/users/octocat/followers"] = (200, [], {})
-        self.gh.routes["/search/issues"] = (200, {"total_count": 0, "items": []}, {"X-RateLimit-Resource": "search"})   # the weekly summary
+        # EN: the weekly summary
+        # RU: сводка за неделю
+        self.gh.routes["/search/issues"] = (200, {"total_count": 0, "items": []}, {"X-RateLimit-Resource": "search"})
         self.cfg = Config(github_token="t", github_user="octocat", tg_token="T", tg_chat="1", tg_api=self.tg.url, github_api=self.gh.url,
                           host_label="my-host", watch_alerts=False, watch_notifications="off")
         self.make()
@@ -55,7 +57,7 @@ class Base(unittest.TestCase):
 
 class Events(Base):
     def test_baseline_is_silent_then_new_event_sent(self):
-        self.assertEqual(self.run_pass(), [])                      # nothing about the past
+        self.assertEqual(self.run_pass(), [])                      # nothing about the past · ничего о прошлом
         self.set_events([ev(1), ev(2), ev(3, "ForkEvent", "bob", {"forkee": {"full_name": "bob/demo"}})])
         t = self.run_pass()
         self.assertEqual(len(t), 1)
@@ -118,7 +120,9 @@ class Events(Base):
 
 
 class Late(Base):
-    """GitHub once put events into the API about 25 hours late; they looked like news."""
+    """EN: GitHub once put events into the API about 25 hours late; they looked like news.
+    RU: Однажды GitHub отдал события в API примерно на 25 часов позже; они выглядели как новости.
+    """
     def at(self, i, sec_ago):
         e = ev(i, "CreateEvent", "octocat", {"ref_type": "branch", "ref": f"b{i}"})
         e["created_at"] = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime(time.time() - sec_ago))
@@ -143,7 +147,9 @@ class Late(Base):
 class Enrich(Base):
     def test_trimmed_pr_is_completed_from_api(self):
         self.run_pass()
-        pr = {"number": 7, "url": f"{self.gh.url}/repos/{R1}/pulls/7"}        # what GitHub sends: no title, no html_url
+        # EN: what GitHub sends: no title, no html_url
+        # RU: что присылает GitHub: нет title, нет html_url
+        pr = {"number": 7, "url": f"{self.gh.url}/repos/{R1}/pulls/7"}
         self.set_events([ev(1), ev(2), ev(3, "PullRequestEvent", "bob", {"action": "opened", "pull_request": pr})])
         self.gh.routes[f"/repos/{R1}/pulls/7"] = (200, {"number": 7, "title": "Add thing", "html_url": "https://github.com/octocat/demo/pull/7",
                                                        "merged": False, "additions": 5, "deletions": 1, "changed_files": 2, "body": ""}, {})
@@ -203,7 +209,7 @@ class CI(Base):
 
     def test_failure_and_approval_notified_success_not(self):
         self.runs(self.ci_run(1, conclusion="failure"))
-        self.run_pass()                                        # the past
+        self.run_pass()                                        # the past · прошлое
         self.runs(self.ci_run(1, conclusion="failure"), self.ci_run(2, conclusion="failure"),
                   self.ci_run(3, conclusion="success"), self.ci_run(4, status="action_required", conclusion=None),
                   self.ci_run(5, status="in_progress", conclusion=None))
@@ -221,7 +227,7 @@ class CI(Base):
     def test_one_repository_without_ci_does_not_stop_the_others(self):
         self.gh.routes["/user/repos"] = (200, [repo(), repo("gone")], {})
         self.gh.routes["/repos/octocat/gone/events"] = (200, [], {})
-        self.run_pass()                                        # the runs of "gone" give 404
+        self.run_pass()                                        # the runs of "gone" give 404 · запуски "gone" дают 404
         self.assertEqual(self.svc.disabled, {})
         self.runs(self.ci_run(2, conclusion="failure"))
         self.assertIn("CI failed", self.run_pass()[0])
@@ -232,7 +238,7 @@ class CI(Base):
         self.assertIn("ci", self.svc.disabled)
         self.run_pass()
         self.assertTrue(self.svc.off("ci"))
-        self.svc.next_at["ci"] = 0                             # a day later: one more try
+        self.svc.next_at["ci"] = 0                             # a day later: one more try · через сутки: ещё одна попытка
         self.assertFalse(self.svc.off("ci"))
 
 
@@ -307,12 +313,12 @@ class Delivery(Base):
         self.assertEqual(self.st.outbox_size(), 1)
         self.run_pass()
         self.assertEqual(self.st.outbox_size(), 0)
-        self.assertEqual(len(self.tg.requests), 2)             # the first try and one more
+        self.assertEqual(len(self.tg.requests), 2)             # the first try and one more · первая попытка и ещё одна
 
     def test_rate_limit_waits_and_keeps(self):
         self.push_event()
         self.tg.script = [(429, {"parameters": {"retry_after": 1}})]
-        self.svc.stop.wait = lambda *_: False                  # don't really wait
+        self.svc.stop.wait = lambda *_: False                  # don't really wait · на самом деле не ждём
         self.svc.pass_once()
         self.assertEqual(self.st.outbox_size(), 1)
 
@@ -358,7 +364,7 @@ class Delivery(Base):
 
     def test_token_never_in_error_text(self):
         self.push_event()
-        self.tg.close(); self.tg = FakeTG()                    # nobody answers
+        self.tg.close(); self.tg = FakeTG()                    # nobody answers · никто не отвечает
         self.svc.tg = Telegram("http://127.0.0.1:1", "SECRET-TOKEN", "1")
         self.run_pass()
         row = self.st.db.execute("SELECT last_error FROM outbox").fetchone()
@@ -381,7 +387,7 @@ class QuietLogs(Base):
         with self.assertLogs("github-notify", "INFO") as cm:
             self.run_pass(); self.run_pass(); self.run_pass()
         warns = [r for r in cm.records if r.levelname == "WARNING"]
-        self.assertEqual(len(warns), 1)                       # not once a minute
+        self.assertEqual(len(warns), 1)                       # not once a minute · не раз в минуту
         self.set_events([ev(1), ev(2)])
         with self.assertLogs("github-notify", "INFO") as cm:
             self.run_pass()

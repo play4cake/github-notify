@@ -1,4 +1,6 @@
-"""The loop: ask GitHub -> cards -> queue -> Telegram. The state is in SQLite."""
+"""EN: The loop: ask GitHub -> cards -> queue -> Telegram. The state is in SQLite.
+RU: Цикл: опрос GitHub -> карточки -> очередь -> Telegram. Состояние в SQLite.
+"""
 from __future__ import annotations
 
 import calendar
@@ -25,18 +27,20 @@ class Service(Quiet):
         self.started = time.time()
         self.last_ok = 0.0
         self.last_error = ""
-        self.counters: Counter = Counter()       # for /metrics
+        self.counters: Counter = Counter()       # for /metrics · для /metrics
         self.sent_by_kind: Counter = Counter()
-        self.disabled: dict[str, str] = {}       # source -> why it is off (no rights)
+        self.disabled: dict[str, str] = {}  # source -> why it is off (no rights) · источник -> почему он выключен (нет прав)
         self.next_at: dict[str, float] = {}
-        self.printed: list[Msg] = []             # dry-run: what it would send
+        self.printed: list[Msg] = []             # dry-run: what it would send · dry-run: что было бы отправлено
         self.repos: list[dict] = []
         self._quiet_init()
         self.hb_base: Counter = Counter()
         self.alert_count: int | None = None
-        self.no_ci: set[str] = set()             # repositories that refused to show their runs
+        # EN: repositories that refused to show their runs
+        # RU: репозитории, которые отказались показать свои запуски
+        self.no_ci: set[str] = set()
 
-    # --- helpers
+    # --- helpers · вспомогательное
     def due(self, name: str, every: int) -> bool:
         now = time.time()
         if now >= self.next_at.get(name, 0):
@@ -57,7 +61,9 @@ class Service(Quiet):
         if source not in self.disabled:
             log.warning("%s is off: %s", source, why)
         self.disabled[source] = why
-        self.next_at[source] = time.time() + 86400    # one more try in a day: maybe the token has the right by then
+        # EN: one more try in a day: maybe the token has the right by then
+        # RU: ещё одна попытка через сутки: может быть, у токена уже появится право
+        self.next_at[source] = time.time() + 86400
         self.counters["source_disabled"] += 1
 
     def off(self, source: str) -> bool:
@@ -81,7 +87,7 @@ class Service(Quiet):
             return
         self.st.enqueue(msg.text, msg.label, msg.url, msg.silent, msg.kind, mark)
 
-    # --- the list of repositories
+    # --- the list of repositories · список репозиториев
     def refresh_repos(self) -> None:
         if self.repos and not self.due("repos", self.cfg.repos_every):
             return
@@ -121,9 +127,11 @@ class Service(Quiet):
             self.st.set("repos", cur)
         self.repos = items
 
-    # --- events
+    # --- events · события
     def get_events(self, name: str, etag: str):
-        for n in (100, 30, 10, 3):               # a page with a hundred long comments may be huge, then we ask for less
+        # EN: a page with a hundred long comments may be huge, then we ask for less
+        # RU: страница с сотней длинных комментариев бывает огромной, тогда просим меньше
+        for n in (100, 30, 10, 3):
             try:
                 return self.gh.get(f"/repos/{name}/events", {"per_page": n}, etag=etag)
             except TooBig as e:
@@ -139,7 +147,7 @@ class Service(Quiet):
             return
         if r.status != 200 or not isinstance(r.data, list):
             raise GHError(f"{name}/events: HTTP {r.status}")
-        events = sorted(r.data, key=lambda e: int(e["id"]))        # the oldest first
+        events = sorted(r.data, key=lambda e: int(e["id"]))        # the oldest first · сначала самые старые
         first = self.st.get(base) is None and not self.dry
         if first:
             self.st.mark(*[f"ev:{e['id']}" for e in events])
@@ -181,19 +189,23 @@ class Service(Quiet):
 
     @staticmethod
     def age(e: dict) -> float | None:
-        """Seconds since the event (created_at). No date or a strange one -> None, and no mark."""
+        """EN: Seconds since the event (created_at). No date or a strange one -> None, and no mark.
+        RU: Сколько секунд прошло с события (created_at). Даты нет или она странная -> None, и без пометки.
+        """
         try:
             return time.time() - calendar.timegm(time.strptime(str(e.get("created_at")), "%Y-%m-%dT%H:%M:%SZ"))
         except (ValueError, OverflowError):
             return None
 
     def enrich(self, e: dict) -> None:
-        """GitHub cuts the events: a PR without its title, a push without its commits. One more request gets them."""
+        """EN: GitHub cuts the events: a PR without its title, a push without its commits. One more request gets them.
+        RU: GitHub урезает события: PR без заголовка, push без коммитов. Их получаем ещё одним запросом.
+        """
         p = e.get("payload") or {}
         if e.get("type") == "PushEvent":
             return self.enrich_push((e.get("repo") or {}).get("name", ""), p)
         if p.get("action") in ("labeled", "unlabeled", "assigned", "unassigned", "updated"):
-            return                                # no card for these, so no request
+            return  # no card for these, so no request · для них нет карточки, поэтому нет и запроса
         if e.get("type") not in ("PullRequestEvent", "IssuesEvent", "IssueCommentEvent", "PullRequestReviewEvent",
                                  "PullRequestReviewCommentEvent"):
             return
@@ -221,7 +233,9 @@ class Service(Quiet):
         except GHError as ex:
             log.debug("no commits for the push: %s", ex)
             return
-        if r.status != 200 or not isinstance(r.data, dict):      # a private repository needs Contents: read
+        # EN: a private repository needs Contents: read
+        # RU: приватному репозиторию нужно Contents: read
+        if r.status != 200 or not isinstance(r.data, dict):
             log.debug("no commits for the push to %s: HTTP %s", repo, r.status)
             return
         p["commits"] = [{"sha": c.get("sha"), "message": (c.get("commit") or {}).get("message")} for c in r.data.get("commits") or []]
@@ -229,7 +243,7 @@ class Service(Quiet):
         p["forced"] = r.data.get("status") in ("diverged", "behind")
         self.counters["enriched"] += 1
 
-    # --- followers
+    # --- followers · подписчики
     def poll_followers(self) -> None:
         if not self.cfg.watch_followers or not self.due("followers", self.cfg.followers_every):
             return
@@ -243,7 +257,7 @@ class Service(Quiet):
         if not self.dry:
             self.st.set("followers", cur)
 
-    # --- CI
+    # --- CI · CI (автопроверки)
     def poll_ci(self, repo: dict) -> None:
         if not self.cfg.watch_ci or self.off("ci"):
             return
@@ -253,7 +267,8 @@ class Service(Quiet):
         etag = self.st.get(f"runs_etag:{name}", "")
         r = self.gh.get(f"/repos/{name}/actions/runs", {"per_page": 15}, etag=etag)
         if r.status in (403, 404):
-            # One repository may be deleted a minute ago or have no Actions, the others go on.
+            # EN: One repository may be deleted a minute ago or have no Actions, the others go on.
+            # RU: Один репозиторий могли только что удалить, или в нём нет Actions, остальные продолжают работать.
             self.next_at[f"ci:{name}"] = time.time() + 3600
             self.no_ci.add(name)
             if self.no_ci >= {x["full_name"] for x in self.repos}:
@@ -284,7 +299,7 @@ class Service(Quiet):
             self.st.set(f"runs_base:{name}", True)
             self.st.set(f"runs_etag:{name}", r.etag)
 
-    # --- security alerts
+    # --- security alerts · алерты безопасности
     def poll_alerts(self, repos: list[dict]) -> None:
         if not self.cfg.watch_alerts or not self.cfg.github_token or not self.due("alerts", self.cfg.alerts_every):
             return
@@ -298,10 +313,13 @@ class Service(Quiet):
                 if self.stop.is_set():
                     return
                 name = repo["full_name"]
-                # GitHub puts the found secret itself into the answer, we don't want it
+                # EN: GitHub puts the found secret itself into the answer, we don't want it
+                # RU: GitHub кладёт в ответ сам найденный секрет, нам он не нужен
                 r = self.gh.get(f"/repos/{name}/{path}", {"state": "open", "per_page": 50, **({"hide_secret": "true"} if src == "secrets" else {})})
                 if r.status in (403, 404):
-                    refused += "disabled" not in str(r.data).lower()      # "disabled" = this repository has the feature turned off
+                    # EN: "disabled" = this repository has the feature turned off
+                    # RU: "disabled" = в этом репозитории функция выключена
+                    refused += "disabled" not in str(r.data).lower()
                     continue
                 if r.status != 200 or not isinstance(r.data, list):
                     continue
@@ -323,7 +341,7 @@ class Service(Quiet):
                 self.disable(src, "no access, the token needs the right to read these alerts")
         self.alert_count = total
 
-    # --- personal notifications (classic token only)
+    # --- personal notifications (classic token only) · личные уведомления (только классический токен)
     def poll_notifications(self) -> None:
         if self.cfg.watch_notifications == "off" or not self.cfg.github_token or self.off("notifications"):
             return
@@ -348,9 +366,11 @@ class Service(Quiet):
             self.st.set("notif_base", True)
             self.st.set("notif_mod", r.last_modified)
 
-    # --- the weekly summary
+    # --- the weekly summary · сводка за неделю
     def weekly_slot(self, now: float | None = None) -> float:
-        """The last moment of WEEKLY_AT (unix time), not later than now."""
+        """EN: The last moment of WEEKLY_AT (unix time), not later than now.
+        RU: Последний момент WEEKLY_AT (время unix), не позже чем сейчас.
+        """
         day, h, m = self.cfg.weekly_at
         off, now = self.cfg.weekly_tz, time.time() if now is None else now
         local = now + off
@@ -368,8 +388,11 @@ class Service(Quiet):
                 "merged": self._merged_total()}
 
     def _merged_total(self) -> int | None:
-        """None when the GitHub search (its own limit: 30 a minute) does not answer: then only this line is left out
-        of the summary, and the summary itself is not lost."""
+        """EN: None when the GitHub search (its own limit: 30 a minute) does not answer: then only this line is left out
+           of the summary, and the summary itself is not lost.
+        RU: None, когда поиск GitHub (свой лимит: 30 в минуту) не отвечает: тогда из сводки выпадает
+           только эта строка, а сама сводка не теряется.
+        """
         try:
             return self.gh.search_count(f"is:pr author:{self.cfg.github_user} is:merged")
         except GHError as e:
@@ -383,8 +406,11 @@ class Service(Quiet):
         return d
 
     def weekly(self) -> None:
-        """At WEEKLY_AT one message with the numbers of the week. The first start only remembers where to count from.
-        A summary missed while the service was stopped is sent at the start, for the whole period."""
+        """EN: At WEEKLY_AT one message with the numbers of the week. The first start only remembers where to count from.
+           A summary missed while the service was stopped is sent at the start, for the whole period.
+        RU: Во время WEEKLY_AT одно сообщение с числами за неделю. Первый запуск только запоминает, откуда считать.
+           Сводка, пропущенная, пока служба была остановлена, отправляется при запуске, за весь период.
+        """
         if not self.cfg.weekly_at or self.dry or not self.repos:
             return
         slot = self.weekly_slot()
@@ -399,9 +425,13 @@ class Service(Quiet):
                 "%a %H:%M", time.gmtime(self.weekly_slot(slot + 8 * 86400) + self.cfg.weekly_tz)))
             return
         prev = self.st.get("weekly:snap") or {}
-        since = last                      # the period starts at the last slot, not at the snapshot: the first one may be from the middle of the week
+        # EN: the period starts at the last slot, not at the snapshot: the first one may be from the middle of the week
+        # RU: период начинается с прошлого срока, а не со снимка: первый снимок может быть из середины недели
+        since = last
         if (prev.get("t") or 0) > last + 86400:
-            prev = {}                     # a snapshot made long after the start of the period would give wrong deltas: stars from events then
+            # EN: a snapshot made long after the start of the period would give wrong deltas: stars from events then
+            # RU: снимок, сделанный намного позже начала периода, дал бы неверную разницу: тогда звёзды берём из событий
+            prev = {}
         msg = render.weekly(self.cfg.github_user, self.weekly_data(since, prev, now), self.cfg.weekly_tz)
         self.emit(msg, [key])
         self.st.set("weekly:snap", now)
@@ -410,20 +440,27 @@ class Service(Quiet):
         log.info("weekly summary is in the queue (since %s)", time.strftime("%Y-%m-%d %H:%M", time.gmtime(since + self.cfg.weekly_tz)))
 
     def weekly_preview(self, days: int = 7) -> Msg:
-        """For the command weekly-preview: the summary of the last days, without the state (stars from events)."""
+        """EN: For the command weekly-preview: the summary of the last days, without the state (stars from events).
+        RU: Для команды weekly-preview: сводка за последние дни, без сохранённого состояния (звёзды из событий).
+        """
         self.refresh_repos()
         now = self.weekly_snapshot()
         return render.weekly(self.cfg.github_user, self.weekly_data(time.time() - days * 86400, {}, now), self.cfg.weekly_tz)
 
-    # --- sending
+    # --- sending · отправка
     def flush(self) -> None:
-        """The queue -> Telegram. Everything above MAX_PER_PASS becomes one message, but never a security alert:
-        nobody should be able to hide it behind a flood of comments."""
+        """EN: The queue -> Telegram. Everything above MAX_PER_PASS becomes one message, but never a security alert:
+           nobody should be able to hide it behind a flood of comments.
+        RU: Очередь -> Telegram. Всё сверх MAX_PER_PASS становится одним сообщением, но не алерт безопасности:
+           никто не должен иметь возможность спрятать его за потоком комментариев.
+        """
         if self.dry or not self.tg:
             return
         rows = self.st.pending(200)
         if len(rows) > self.cfg.max_per_pass:
-            extra = [r for r in rows if r[5] not in ("alert", "weekly")][self.cfg.max_per_pass - 1:]      # the weekly summary is not hidden either
+            # EN: the weekly summary is not hidden either
+            # RU: сводка за неделю тоже не прячется
+            extra = [r for r in rows if r[5] not in ("alert", "weekly")][self.cfg.max_per_pass - 1:]
             if extra:
                 d = render.digest(len(extra), dict(Counter(r[5] or "event" for r in extra)))
                 for r in extra:
@@ -432,7 +469,8 @@ class Service(Quiet):
                 rows = self.st.pending(200)
         for i, text, label, url, silent, kind, attempts, created in rows:
             try:
-                # the footer is only for the bot: the gateway signs messages itself
+                # EN: the footer is only for the bot: the gateway signs messages itself
+                # RU: подпись только для бота: шлюз подписывает сообщения сам
                 self.tg.send(text, (label, url) if url and label else None, bool(silent),
                              level=self.level(kind), created=created, footer=render.footer(self.cfg.host_label))
             except TgError as e:
@@ -469,8 +507,11 @@ class Service(Quiet):
 
     @staticmethod
     def level(kind: str | None) -> str:
-        """The level for the gateway: security alerts are critical, summaries and the start are info, the rest is a warning.
-        The sound is set by the message (silent), not by the level."""
+        """EN: The level for the gateway: security alerts are critical, summaries and the start are info, the rest is a warning.
+           The sound is set by the message (silent), not by the level.
+        RU: Уровень для шлюза: алерты безопасности - crit, сводки и запуск - info, остальное - warn.
+           Звук задаёт сообщение (silent), а не уровень.
+        """
         if kind == "alert":
             return "crit"
         if kind in ("digest", "startup", "weekly", "test"):
@@ -479,16 +520,20 @@ class Service(Quiet):
 
     @staticmethod
     def title(text: str) -> str:
-        """One line for the log: the title and the repository without HTML."""
+        """EN: One line for the log: the title and the repository without HTML.
+        RU: Одна строка для журнала: заголовок и репозиторий без HTML.
+        """
         lines = [re.sub(r"<[^>]+>", "", l).strip() for l in text.splitlines() if l.strip()]
         return " · ".join(lines[:2])[:160]
 
-    # --- one pass
+    # --- one pass · один проход
     def pass_once(self) -> None:
         self.refresh_repos()
         errors = 0
         for repo in self.repos:
-            if self.stop.is_set():            # the container is stopping: the rest waits for the next start
+            # EN: the container is stopping: the rest waits for the next start
+            # RU: контейнер останавливается: остальное ждёт следующего запуска
+            if self.stop.is_set():
                 return
             for fn in (self.poll_events, self.poll_ci):
                 key = f"gh:{repo['full_name']}:{fn.__name__}"
@@ -534,7 +579,9 @@ class Service(Quiet):
             n = self.st.prune(self.cfg.keep_days)
             if n:
                 log.info("old marks removed: %s", n)
-        if errors < max(1, len(self.repos)):      # something answered, so the service works
+        # EN: something answered, so the service works
+        # RU: кто-то ответил, значит служба работает
+        if errors < max(1, len(self.repos)):
             self.last_ok = time.time()
             self.last_error = ""
         else:
@@ -550,7 +597,8 @@ class Service(Quiet):
             on.append(t("s_alerts"))
         if self.cfg.watch_notifications != "off" and self.cfg.github_token and "notifications" not in self.disabled:
             on.append(t("s_notifications"))
-        # "auto" without a classic token is normal, nobody needs to read about it
+        # EN: "auto" without a classic token is normal, nobody needs to read about it
+        # RU: "auto" без классического токена - это нормально, читать об этом никому не нужно
         bad = [k for k in self.disabled if k != "notifications" or self.cfg.watch_notifications == "on"]
         return on, bad
 
@@ -576,7 +624,7 @@ class Service(Quiet):
                 wait = max(30, min(e.reset - time.time() + 5, 3600))
                 self.last_error = str(e)
                 self.warn_once("ratelimit", f"{e}; waiting {wait:.0f} s")
-            except Exception as e:           # the loop must not die
+            except Exception as e:           # the loop must not die · цикл не должен упасть
                 self.counters["pass_errors"] += 1
                 self.last_error = f"{type(e).__name__}: {e}"
                 if self._warned.get("pass", 0) == 0:
@@ -591,7 +639,9 @@ class Service(Quiet):
 
     def health(self) -> tuple[bool, dict]:
         age = time.time() - (self.last_ok or self.started)
-        ok = age <= self.cfg.health_max_age       # before the first good pass we count from the start
+        # EN: before the first good pass we count from the start
+        # RU: до первого удачного прохода считаем от запуска
+        ok = age <= self.cfg.health_max_age
         info = {"ok": ok, "uptime_s": int(time.time() - self.started), "last_ok_age_s": int(age) if self.last_ok else None,
                 "last_error": self.last_error, "repos": len(self.repos), "outbox": self.st.outbox_size() if not self.dry else 0,
                 "disabled_sources": self.disabled, "github_rate_remaining": self.gh.remaining,

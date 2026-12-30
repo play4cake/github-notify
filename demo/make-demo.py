@@ -1,8 +1,12 @@
 #!/usr/bin/env python3
-"""Invented numbers for the demo.
+"""EN: Invented numbers for the demo.
 
   make-demo.py history FILE   30 days for Prometheus (OpenMetrics)
   make-demo.py serve          the numbers of this moment, http://0.0.0.0:9000/exporter and /notify
+RU: Выдуманные числа для демо.
+
+  make-demo.py history ФАЙЛ   30 дней для Prometheus (OpenMetrics)
+  make-demo.py serve          числа на этот момент, http://0.0.0.0:9000/exporter и /notify
 """
 import math
 import sys
@@ -11,7 +15,8 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 DAY, STEP, DAYS = 86400, 1800, 30
 USER = "octocat"
-#         name            stars  +a day  forks  issues  PRs  views  downloads  language
+# EN:     name            stars  +a day  forks  issues  PRs  views  downloads  language
+# RU:     имя             звёзды +в день форки  issues  PR   просм. скачив.    язык
 REPOS = [("tiny-server",   214,   4.1,   31,     6,     2,   1900,   820,     "Go"),
          ("weather-cli",    96,   1.7,   12,     2,     1,    740,   310,     "Python"),
          ("pixel-fonts",    58,   0.9,    7,     0,     0,    420,   150,     "CSS"),
@@ -20,18 +25,23 @@ REPOS = [("tiny-server",   214,   4.1,   31,     6,     2,   1900,   820,     "G
 KINDS = (("WatchEvent", 7), ("PushEvent", 4), ("IssueCommentEvent", 3), ("PullRequestEvent", 2), ("ForkEvent", 1), ("ci", 1))
 PARTS = {"repos": 300, "pulls": 300, "ci": 300, "releases": 1800, "traffic": 3600, "alerts": 1800, "user": 600, "activity": 1800}
 PULL_SHARK = (2, 16, 128, 1024)
-#           kind of contribution and its share
+# EN:       kind of contribution and its share
+# RU:       вид вклада и его доля
 CONTRIB = (("commits", 0.55), ("pull_requests", 0.2), ("issues", 0.03), ("reviews", 0.07), ("repositories", 0.05), ("private", 0.1))
 
 
 def wave(t, seed, days=7.0):
-    """From 0 to 1, smooth and the same at every start."""
+    """EN: From 0 to 1, smooth and the same at every start.
+    RU: От 0 до 1, плавно и одинаково при каждом запуске.
+    """
     return 0.5 + 0.3 * math.sin(2 * math.pi * t / DAY / days + seed) + 0.2 * math.sin(2 * math.pi * t / DAY / 2.3 + seed * 5)
 
 
 def exporter(t, now):
-    """All samples at the moment t: (metric, labels, value)."""
-    left = (now - t) / DAY                           # days to the end of the history
+    """EN: All samples at the moment t: (metric, labels, value).
+    RU: Все значения на момент t: (метрика, метки, значение).
+    """
+    left = (now - t) / DAY                           # days to the end of the history · дней до конца истории
     out = []
     for i, (name, stars, rate, forks, issues, prs, views, down, language) in enumerate(REPOS):
         L = {"repo": f"{USER}/{name}"}
@@ -93,7 +103,8 @@ def notify(t, now):
            ("github_notify_source_disabled", {"source": "notifications"}, 1)]
     out += [("github_notify_sent_total", {"kind": k}, int(hours / 24 * n + 3 * wave(t, n, 1))) for k, n in KINDS]
     out += [("github_notify_events_total", {"what": w}, int(hours / 24 * n)) for w, n in (("gh_errors", 0.5), ("tg_errors", 0.2), ("pass_errors", 0))]
-    # delivery: through the optional gateway, by the bot when the gateway refused, and events that GitHub showed late
+    # EN: delivery: through the optional gateway, by the bot when the gateway refused, and events that GitHub showed late
+    # RU: доставка: через необязательный шлюз, через бота, когда шлюз отказал, и события, которые GitHub показал с опозданием
     sent = sum(n for _, n in KINDS)
     out += [("github_notify_events_total", {"what": w}, int(hours / 24 * n)) for w, n in
             (("sent_gateway", sent - 1), ("sent_direct", 0), ("sent_fallback", 0.6), ("events_late", 0.4))]

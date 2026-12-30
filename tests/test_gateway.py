@@ -1,4 +1,6 @@
-"""The optional alert gateway: what goes to it, its answers 2xx/400/413/401/403/5xx, the way around it."""
+"""EN: The optional alert gateway: what goes to it, its answers 2xx/400/413/401/403/5xx, the way around it.
+RU: Необязательный шлюз алертов: что в него уходит, его ответы 2xx/400/413/401/403/5xx, путь в обход.
+"""
 import time
 import unittest
 
@@ -14,7 +16,7 @@ KEY = "GATEWAY-KEY-123456"
 
 class GatewayBase(Base):
     def setUp(self):
-        self.gw = FakeTG()                    # answers like a gateway: a code and JSON
+        self.gw = FakeTG()                    # answers like a gateway: a code and JSON · отвечает как шлюз: код и JSON
         super().setUp()
 
     def tearDown(self):
@@ -28,7 +30,7 @@ class GatewayBase(Base):
 
     def fork(self, n=3):
         self.set_events([ev(1), ev(2)])
-        self.run_pass()                       # the first pass only remembers
+        self.run_pass()                       # the first pass only remembers · первый проход только запоминает
         self.set_events([ev(1), ev(2), ev(n, "ForkEvent", "bob", {"forkee": {"full_name": "bob/demo"}})])
         self.svc.pass_once()
 
@@ -43,7 +45,7 @@ class Gateway(GatewayBase):
         self.assertEqual(self.gw.headers[0]["Authorization"], "Bearer " + KEY)
         self.assertEqual((body["service"], body["level"], body["silent"]), ("github-notify", "warn", False))
         self.assertIn("Fork", body["text"])
-        self.assertNotIn("github-notify</i>", body["text"])          # the gateway signs by itself
+        self.assertNotIn("github-notify</i>", body["text"])          # the gateway signs by itself · шлюз подписывает сам
         self.assertTrue(body["reply_markup"]["inline_keyboard"][0][0]["url"].startswith("https://github.com/bob"))
         self.assertAlmostEqual(body["ts"], time.time(), delta=30)
         self.assertEqual(self.st.outbox_size(), 0)
@@ -76,7 +78,9 @@ class Gateway(GatewayBase):
         self.fork()
         self.assertEqual(self.tg.requests, [])
         self.assertEqual(self.st.outbox_size(), 1)
-        self.gw.script = [(202, {"id": "2"})]             # the gateway is back: the message goes in the next pass
+        # EN: the gateway is back: the message goes in the next pass
+        # RU: шлюз снова работает: сообщение уходит при следующем проходе
+        self.gw.script = [(202, {"id": "2"})]
         self.svc.flush()
         self.assertEqual(self.st.outbox_size(), 0)
         self.assertEqual(self.tg.requests, [])
@@ -146,11 +150,13 @@ class GatewayUnit(unittest.TestCase):
     def test_config(self):
         ok = Config.from_env({"TV_URL": "http://gw:9890/", "TV_TOKEN": "k", "GITHUB_USER": "u"})
         self.assertEqual((ok.tv_url, ok.tv_fallback), ("http://gw:9890", 600))
-        self.assertNotIn("'k'", repr(ok))                                            # the key is not printed
-        self.assertEqual(ok.problems(), [])                                          # with the gateway the bot is optional
-        self.assertTrue(Config.from_env({"TV_URL": "http://gw", "GITHUB_USER": "u"}).problems())      # no key
+        self.assertNotIn("'k'", repr(ok))  # the key is not printed · ключ не печатается
+        self.assertEqual(ok.problems(), [])  # with the gateway the bot is optional · со шлюзом бот необязателен
+        self.assertTrue(Config.from_env({"TV_URL": "http://gw", "GITHUB_USER": "u"}).problems())      # no key · нет ключа
         self.assertTrue(Config.from_env({"TV_URL": "http://gw", "TV_TOKEN": "k", "TG_BOT_TOKEN": "t", "GITHUB_USER": "u"}).problems())
-        self.assertEqual(Config.from_env({"TV_URL": "http://gw", "GITHUB_USER": "u"}).problems(need_telegram=False), [])   # the exporter
+        # EN: the exporter
+        # RU: экспортёр
+        self.assertEqual(Config.from_env({"TV_URL": "http://gw", "GITHUB_USER": "u"}).problems(need_telegram=False), [])
         self.assertEqual(Config.from_env({"TV_FALLBACK_AFTER": "60"}).tv_fallback, 60)
         self.assertIn("TG_BOT_TOKEN is not set", Config.from_env({}).problems())
 
